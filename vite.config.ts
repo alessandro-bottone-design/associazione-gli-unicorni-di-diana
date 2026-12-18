@@ -5,9 +5,9 @@ import tailwind from '@tailwindcss/vite'
 
 // Keep in sync with src/content/index.ts for static HTML metadata.
 const SITE_META = {
-  name: 'Fondazione Gli Unicorni di Diana',
+  name: 'Associazione Gli Unicorni di Diana',
   description:
-    'La Fondazione Gli Unicorni di Diana promuove la donazione di sangue e midollo osseo, a partire dalle scuole e dalle nuove generazioni.',
+    'L’Associazione Gli Unicorni di Diana promuove la donazione di sangue e midollo osseo, a partire dalle scuole e dalle nuove generazioni.',
   telephone: '+393382974641',
   sameAs: [
     'https://www.instagram.com/gliunicornididiana/',
@@ -16,17 +16,23 @@ const SITE_META = {
 }
 
 function resolveSiteUrl(env: Record<string, string | undefined>) {
-  const raw = env.VITE_SITE_URL || env.VERCEL_PROJECT_PRODUCTION_URL || ''
+  const raw = env.VITE_SITE_URL || ''
   const trimmed = raw.trim().replace(/\/+$/, '')
   if (!trimmed) return ''
   return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
 }
 
-function seoMetaPlugin(siteUrl: string): Plugin {
+function resolveBase(env: Record<string, string | undefined>) {
+  const raw = (env.VITE_BASE || '/').trim()
+  const withLead = raw.startsWith('/') ? raw : `/${raw}`
+  return withLead.endsWith('/') ? withLead : `${withLead}/`
+}
+
+function seoMetaPlugin(siteUrl: string, base: string): Plugin {
   return {
-    name: 'fondazione-seo-meta',
+    name: 'associazione-seo-meta',
     transformIndexHtml(html) {
-      const ogImage = siteUrl ? `${siteUrl}/media/og-cover.jpg` : '/media/og-cover.jpg'
+      const ogImage = siteUrl ? `${siteUrl}/media/og-cover.jpg` : `${base}media/og-cover.jpg`
       const extraHead: string[] = []
 
       if (siteUrl) {
@@ -82,9 +88,11 @@ function seoMetaPlugin(siteUrl: string): Plugin {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, '.', '')
   const siteUrl = resolveSiteUrl(env)
+  const base = resolveBase(env)
 
   return {
-    plugins: [react(), tailwind(), seoMetaPlugin(siteUrl)],
+    base,
+    plugins: [react(), tailwind(), seoMetaPlugin(siteUrl, base)],
     resolve: {
       alias: {
         '@': new URL('./src', import.meta.url).pathname,

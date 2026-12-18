@@ -5,6 +5,7 @@ import {
   Gift, Globe, ImagePlus, LogOut, Plus, Save, Trash2,
 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { asset, unasset } from '@/lib/utils'
 import {
   baseSphereEvents,
   featuredProjects as defaultProjects,
@@ -247,7 +248,7 @@ export default function AdminPage() {
             date_iso: e.dateIso ?? '',
             summary: e.summary,
             detail: e.detail,
-            image_src: e.imageSrc,
+            image_src: unasset(e.imageSrc),
             cta_label: e.ctaLabel,
             cta_url: e.ctaUrl,
             sort_order: i + 1,
@@ -281,7 +282,7 @@ export default function AdminPage() {
             place: p.place,
             summary: p.summary,
             detail: p.detail,
-            image_src: p.imageSrc,
+            image_src: unasset(p.imageSrc),
             cta_label: p.ctaLabel,
             cta_url: p.ctaUrl,
             sort_order: i + 1,
@@ -321,8 +322,8 @@ export default function AdminPage() {
             category: g.category,
             price: g.price,
             badge: g.badge ?? '',
-            glb: g.glb,
-            src: g.src,
+            glb: unasset(g.glb),
+            src: unasset(g.src),
             alt: g.alt,
             description: g.description,
             availability_note: g.availabilityNote,
@@ -364,8 +365,8 @@ export default function AdminPage() {
             description: a.description ?? '',
             source_label: a.sourceLabel ?? '',
             url: a.url ?? '',
-            src: a.src,
-            full_src: a.fullSrc,
+            src: unasset(a.src),
+            full_src: unasset(a.fullSrc),
             alt: a.alt,
             is_placeholder: Boolean(a.isPlaceholder),
             sort_order: i + 1,
@@ -406,7 +407,7 @@ export default function AdminPage() {
     setResetBusy(true)
     try {
       await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/admin`,
+        redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}admin`,
       })
       // Stesso messaggio sempre: non riveliamo se l'email esiste.
       setResetSent(true)
@@ -671,7 +672,7 @@ export default function AdminPage() {
         <main className="shell admin-login-wrap">
           <form className="admin-card admin-login-card" onSubmit={handleNewPassword}>
             <div className="admin-login-brand">
-              <img src="/media/marchio.webp" width={64} height={80} alt={foundation} />
+              <img src={asset('/media/marchio.webp')} width={64} height={80} alt={foundation} />
               <h1>
                 Scegli una <em>nuova password.</em>
               </h1>
@@ -732,7 +733,7 @@ export default function AdminPage() {
         <main className="shell admin-login-wrap">
           <form className="admin-card admin-login-card" onSubmit={handleResetRequest}>
             <div className="admin-login-brand">
-              <img src="/media/marchio.webp" width={64} height={80} alt={foundation} />
+              <img src={asset('/media/marchio.webp')} width={64} height={80} alt={foundation} />
               <h1>
                 Password <em>dimenticata?</em>
               </h1>
@@ -790,12 +791,12 @@ export default function AdminPage() {
         <div className="page-atmosphere" aria-hidden="true" />
         <main className="shell admin-login-wrap">
           <form className="admin-card admin-login-card" onSubmit={handleLogin}>
-            <a href="/" className="text-link admin-back-link">
+            <a href={import.meta.env.BASE_URL} className="text-link admin-back-link">
               <ArrowLeft size={16} />
               <span>Torna al sito pubblico</span>
             </a>
             <div className="admin-login-brand">
-              <img src="/media/marchio.webp" width={64} height={80} alt={foundation} />
+              <img src={asset('/media/marchio.webp')} width={64} height={80} alt={foundation} />
               <h1>
                 Ciao <em>Rossella.</em>
               </h1>
@@ -867,14 +868,14 @@ export default function AdminPage() {
       <header className="admin-topbar">
         <div className="shell admin-topbar-inner">
           <div className="admin-topbar-brand">
-            <img src="/media/marchio.webp" width={38} height={48} alt="" />
+            <img src={asset('/media/marchio.webp')} width={38} height={48} alt="" />
             <div>
               <strong>Pannello di Rossella</strong>
               <span>{foundation}</span>
             </div>
           </div>
           <div className="admin-topbar-actions">
-            <a href="/" className="button button-outline">
+            <a href={import.meta.env.BASE_URL} className="button button-outline">
               <ArrowLeft size={16} />
               <span>Vedi il sito aggiornato</span>
             </a>
@@ -958,7 +959,7 @@ export default function AdminPage() {
                   {upcomingList.map((row, idx) => (
                     <article key={row.id} className="admin-card admin-item-card">
                       <div className="admin-item-preview">
-                        <img src={row.image_src} alt={row.title} />
+                        <img src={asset(row.image_src)} alt={row.title} />
                         <label className="button button-outline admin-upload-btn">
                           <ImagePlus size={16} />
                           <span>{uploadingId === row.id ? 'Caricamento...' : 'Cambia locandina / foto'}</span>
@@ -1148,7 +1149,7 @@ export default function AdminPage() {
                   {projectsList.map((row, idx) => (
                     <article key={row.id} className="admin-card admin-item-card">
                       <div className="admin-item-preview">
-                        <img src={row.image_src} alt={row.title} />
+                        <img src={asset(row.image_src)} alt={row.title} />
                         <label className="button button-outline admin-upload-btn">
                           <ImagePlus size={16} />
                           <span>{uploadingId === row.id ? 'Caricamento...' : 'Carica nuova foto progetto'}</span>
@@ -1329,7 +1330,7 @@ export default function AdminPage() {
                   {gadgetsList.map((row, idx) => (
                     <article key={row.id} className="admin-card admin-item-card">
                       <div className="admin-item-preview">
-                        <img src={row.src} alt={row.label} />
+                        <img src={asset(row.src)} alt={row.label} />
                         <label className="button button-outline admin-upload-btn">
                           <ImagePlus size={16} />
                           <span>{uploadingId === row.id ? 'Caricamento...' : 'Cambia immagine'}</span>
@@ -1517,7 +1518,7 @@ export default function AdminPage() {
                   {archiveList.map((row, idx) => (
                     <article key={row.id} className="admin-card admin-item-card">
                       <div className="admin-item-preview">
-                        <img src={row.full_src || row.src} alt={row.title} />
+                        <img src={asset(row.full_src || row.src)} alt={row.title} />
                         <label className="button button-outline admin-upload-btn">
                           <ImagePlus size={16} />
                           <span>{uploadingId === row.id ? 'Caricamento...' : 'Carica foto evento'}</span>

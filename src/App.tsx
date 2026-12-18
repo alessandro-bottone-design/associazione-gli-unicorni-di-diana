@@ -13,6 +13,7 @@ import {
 import type { ArchiveEventItem, FeaturedProject, SolidarityProduct, UpcomingEvent } from './content'
 import { useCmsContent } from './content/useCmsContent'
 import type { StopId } from './worldflight'
+import { asset } from './lib/utils'
 import GadgetGallery from './components/GadgetGallery'
 import { rainbowBorder, rainbowGradient, rainbowPastelWash, rainbowSurface } from './rainbow'
 
@@ -41,7 +42,7 @@ function SiteHeader({ activeChapter }: { activeChapter: StopId }) {
     <header className="site-header">
       <div className="header-inner">
         <a className="brand" href="#inizio" aria-label={`${foundation}, inizio pagina`}>
-          <img src="/media/pittogramma.svg" width="38" height="44" alt="" />
+          <img src={asset('/media/pittogramma.svg')} width="38" height="44" alt="" />
         </a>
         <nav className="site-nav" aria-label="Sezioni della pagina">
           {chapters.map(({ id, label }) => {
@@ -73,11 +74,11 @@ function Hero() {
         <div className="hero-stage-box">
           <figure className="hero-logo-figure">
             <picture className="hero-logo-picture">
-              <source media="(min-width: 768px)" srcSet="/media/logo-orizzontale.svg" />
+              <source media="(min-width: 768px)" srcSet={asset('/media/logo-orizzontale.svg')} />
               <img
                 className="hero-logo-img"
-                src="/media/logo-verticale.svg"
-                alt="Fondazione Gli Unicorni di Diana"
+                src={asset('/media/logo-verticale.svg')}
+                alt="Associazione Gli Unicorni di Diana"
                 fetchPriority="high"
               />
             </picture>
@@ -169,7 +170,7 @@ function Objectives() {
                 <span>Iscriviti al registro donatori</span>
                 <ArrowUpRight size={16} />
               </ExternalLink>
-              <ExternalLink className="text-link resource-link" href="/media/archivio/guida-midollo.pdf">
+              <ExternalLink className="text-link resource-link" href={asset('/media/archivio/guida-midollo.pdf')}>
                 <FileText size={16} />
                 <span>Scarica il pieghevole informativo (PDF)</span>
                 <ArrowUpRight size={15} />
@@ -183,7 +184,7 @@ function Objectives() {
             <span className="school-banner-icon" aria-hidden="true">
               <GraduationCap size={24} strokeWidth={1.7} />
             </span>
-            <strong>Vuoi portare la Fondazione nella tua scuola?</strong>
+            <strong>Vuoi portare l’Associazione nella tua scuola?</strong>
           </div>
           <a className="button button-ink" href={`tel:${contacts.telephone}`}>
             <Phone size={16} />
@@ -353,7 +354,7 @@ function Gadgets({
 
           <div className="gadgets-info-col">
             <div className="gadgets-header-inline">
-              <h2 id="gadgets-title">I gadget della Fondazione</h2>
+              <h2 id="gadgets-title">I gadget dell’Associazione</h2>
             </div>
             <GadgetGallery gadgets={gadgets} selectedId={selectedId} onSelect={onSelect} />
           </div>
@@ -400,7 +401,7 @@ function FreeGadgets({
               gadgets={gadgets}
               selectedId={selectedId}
               onSelect={onSelect}
-              note="Spilla, penna e bracciale sono omaggi della Fondazione: chiedili a Rossella."
+              note="Spilla, penna e bracciale sono omaggi dell’Associazione: chiedili a Rossella."
             />
           </div>
         </div>

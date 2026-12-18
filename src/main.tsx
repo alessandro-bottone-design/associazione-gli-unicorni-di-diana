@@ -11,7 +11,7 @@ import './styles.css'
 const AdminPage = lazy(() => import('./admin/AdminPage'))
 
 createRoot(document.getElementById('root')!).render(
-  <BrowserRouter>
+  <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/+$/, '') || undefined}>
     <Routes>
       <Route path="/" element={<App />} />
       <Route
@@ -33,7 +33,7 @@ createRoot(document.getElementById('root')!).render(
         element={
           <main className="shell not-found">
             <h1>Pagina non trovata</h1>
-            <a href="/">Torna alla pagina iniziale</a>
+            <a href={import.meta.env.BASE_URL}>Torna alla pagina iniziale</a>
           </main>
         }
       />

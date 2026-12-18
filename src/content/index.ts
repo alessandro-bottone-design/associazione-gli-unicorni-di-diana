@@ -1,22 +1,24 @@
-export const foundation = 'Fondazione Gli Unicorni di Diana'
+import { asset } from '@/lib/utils'
 
-export const dianaPortrait = { src: '/media/ritratto-diana.webp', width: 916, height: 1020 } as const
+export const foundation = 'Associazione Gli Unicorni di Diana'
 
-export const brandLogo = { src: '/media/marchio.webp', width: 653, height: 822 } as const
+export const dianaPortrait = { src: asset('/media/ritratto-diana.webp'), width: 916, height: 1020 } as const
+
+export const brandLogo = { src: asset('/media/marchio.webp'), width: 653, height: 822 } as const
 
 export const brandLogos = {
-  pictogram: '/media/pittogramma.svg',
-  horizontal: '/media/logo-orizzontale.svg',
-  vertical: '/media/logo-verticale.svg',
+  pictogram: asset('/media/pittogramma.svg'),
+  horizontal: asset('/media/logo-orizzontale.svg'),
+  vertical: asset('/media/logo-verticale.svg'),
 } as const
 
 export const illustrations = {
-  wingedHeart: '/media/winged-heart-line.webp',
+  wingedHeart: asset('/media/winged-heart-line.webp'),
 } as const
 
 // Used for the events that do not have their own photograph yet.
 export const placeholderMedia = {
-  src: '/media/silhouette.webp',
+  src: asset('/media/silhouette.webp'),
   alt: 'Silhouette di un unicorno, immagine segnaposto',
 } as const
 
@@ -72,7 +74,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     place: 'Istituti e Licei · Napoli e Campania',
     summary: 'Incontriamo gli studenti nelle scuole per avvicinare i giovani alla donazione di sangue e midollo osseo.',
     detail: 'Portiamo testimonianze di donatori, volontari e medici per spiegare come iscriversi al Registro IBMDR e iniziare a donare.',
-    imageSrc: '/media/archivio/donare-insieme.webp',
+    imageSrc: asset('/media/archivio/donare-insieme.webp'),
     ctaLabel: 'Portaci nella tua scuola',
     ctaUrl: schoolContact,
   },
@@ -83,7 +85,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     place: 'Ospedale Santobono Pausilipon · Parigi',
     summary: 'Regaliamo ai bambini in cura all’Ospedale Santobono Pausilipon e alle loro famiglie un viaggio a Disneyland Paris.',
     detail: 'Con «Dona un ricordo felice» trasformiamo il sostegno della comunità in giorni di meraviglia e spensieratezza per i piccoli pazienti.',
-    imageSrc: '/media/archivio/progetto-disneyland.webp',
+    imageSrc: asset('/media/archivio/progetto-disneyland.webp'),
     ctaLabel: 'Sostieni il viaggio con Rossella',
     ctaUrl: 'tel:+393382974641',
   },
@@ -94,7 +96,7 @@ export const featuredProjects: readonly FeaturedProject[] = [
     place: 'Ospedale Pausilipon · Napoli',
     summary: 'Una cucina attrezzata e accogliente donata all’Ospedale Pausilipon per le famiglie dei bambini ricoverati.',
     detail: 'Uno spazio pensato per far sentire a casa chi affronta lunghi periodi in ospedale accanto ai propri figli.',
-    imageSrc: '/media/archivio/progetto-cucina.webp',
+    imageSrc: asset('/media/archivio/progetto-cucina.webp'),
     ctaLabel: 'Guarda il racconto su Facebook',
     ctaUrl: 'https://www.facebook.com/GliUnicorniDiDIANA/posts/pfbid035hag3b5p1xhYSq4jVJ3TccZUY8Rn28PeWWj5fyRgAMMCxwmjuyViAAAr99TaeMj7l',
   },
@@ -126,7 +128,7 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     dateIso: '2026-11-30',
     summary: 'Nuove tappe nelle scuole superiori per parlare insieme di donazione di sangue e midollo osseo.',
     detail: '',
-    imageSrc: '/media/archivio/donare-insieme.webp',
+    imageSrc: asset('/media/archivio/donare-insieme.webp'),
     ctaLabel: 'Chiama Rossella',
     ctaUrl: 'tel:+393382974641',
   },
@@ -139,7 +141,7 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     dateIso: '2026-12-15',
     summary: 'Iniziative solidali a sostegno del viaggio a Disneyland Paris per i bambini dell’oncologia pediatrica.',
     detail: '',
-    imageSrc: '/media/archivio/natale-solidale.webp',
+    imageSrc: asset('/media/archivio/natale-solidale.webp'),
     ctaLabel: 'Chiama Rossella',
     ctaUrl: 'tel:+393382974641',
   },
@@ -206,10 +208,10 @@ export const solidarity: readonly SolidarityProduct[] = [
     category: 'Gadget solidale',
     price: '10 €',
     badge: 'Novità',
-    glb: '/media/gadget/t-shirt.glb',
-    src: '/media/gadget/t-shirt.webp',
+    glb: asset('/media/gadget/t-shirt.glb'),
+    src: asset('/media/gadget/t-shirt.webp'),
     alt: 'T-shirt bianche ufficiali Gli Unicorni di Diana con logo sul petto e variante «grazie a me oggi un bimbo sorriderà»',
-    description: 'T-shirt bianca ufficiale in due grafiche a sostegno dei progetti della Fondazione.',
+    description: 'T-shirt bianca ufficiale in due grafiche a sostegno dei progetti dell’Associazione.',
     availabilityNote: '',
   },
   {
@@ -220,8 +222,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     icon: 'sweatshirt',
     category: 'Gadget solidale',
     price: '20 €',
-    glb: '/media/gadget/felpa.glb',
-    src: '/media/gadget/felpa.webp',
+    glb: asset('/media/gadget/felpa.glb'),
+    src: asset('/media/gadget/felpa.webp'),
     alt: 'Felpa bianca girocollo ufficiale Associazione Gli Unicorni di Diana con il marchio sul petto',
     description: 'Felpa bianca girocollo con il simbolo ufficiale degli Unicorni di Diana.',
     availabilityNote: '',
@@ -234,10 +236,10 @@ export const solidarity: readonly SolidarityProduct[] = [
     icon: 'hat',
     category: 'Gadget solidale',
     price: '5 €',
-    glb: '/media/gadget/cappello.glb',
-    src: '/media/gadget/cappello.webp',
+    glb: asset('/media/gadget/cappello.glb'),
+    src: asset('/media/gadget/cappello.webp'),
     alt: 'Cappello bianco ufficiale Associazione Gli Unicorni di Diana con il marchio sul davanti',
-    description: 'Cappello bianco con il logo ufficiale della Fondazione per sostenere i progetti solidali.',
+    description: 'Cappello bianco con il logo ufficiale dell’Associazione per sostenere i progetti solidali.',
     availabilityNote: '',
   },
   {
@@ -248,10 +250,10 @@ export const solidarity: readonly SolidarityProduct[] = [
     icon: 'book',
     category: 'Gadget solidale',
     price: '20 €',
-    glb: '/media/gadget/libro.glb',
-    src: '/media/gadget/libro.webp',
+    glb: asset('/media/gadget/libro.glb'),
+    src: asset('/media/gadget/libro.webp'),
     alt: 'Copertina del libro «Sulle mie spalle, dentro il mio cuore — Rinascere lungo il Cammino per Santiago» di Michele Bisceglia',
-    description: 'Libro di Michele Bisceglia il cui ricavato sostiene direttamente i progetti della Fondazione.',
+    description: 'Libro di Michele Bisceglia il cui ricavato sostiene direttamente i progetti dell’Associazione.',
     availabilityNote: '',
   },
   {
@@ -263,8 +265,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     category: 'Gadget gratuito',
     price: 'Omaggio',
     badge: 'Omaggio',
-    glb: '/media/gadget/spilla.glb',
-    src: '/media/gadget/spilla.webp',
+    glb: asset('/media/gadget/spilla.glb'),
+    src: asset('/media/gadget/spilla.webp'),
     alt: 'Spilla rotonda ufficiale con il logo Gli Unicorni di Diana',
     description: 'Spilletta ufficiale in omaggio da appuntare su zaino o giacca per diffondere la cultura del dono.',
     availabilityNote: '',
@@ -278,8 +280,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     category: 'Gadget gratuito',
     price: 'Omaggio',
     badge: 'Omaggio',
-    glb: '/media/gadget/penna.glb',
-    src: '/media/gadget/penna.webp',
+    glb: asset('/media/gadget/penna.glb'),
+    src: asset('/media/gadget/penna.webp'),
     alt: 'Penna ufficiale Gli Unicorni di Diana bianca e viola con marchio sul fusto',
     description: 'Penna ufficiale distribuita in omaggio durante gli incontri nelle scuole e le giornate informative.',
     availabilityNote: '',
@@ -293,8 +295,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     category: 'Gadget gratuito',
     price: 'Omaggio',
     badge: 'Omaggio',
-    glb: '/media/gadget/bracciale.glb',
-    src: '/media/gadget/bracciale.webp',
+    glb: asset('/media/gadget/bracciale.glb'),
+    src: asset('/media/gadget/bracciale.webp'),
     alt: 'Bracciale ufficiale Gli Unicorni di Diana nei colori pastello arcobaleno e viola (modello 3D segnaposto)',
     description: 'Braccialetto ufficiale in omaggio da portare al polso come segno di vicinanza e memoria.',
     availabilityNote: '',
@@ -310,7 +312,7 @@ export const archiveMedia = [
 ] as const
 
 function archivePath(file: string, thumb = false) {
-  return `/media/archivio/${file}${thumb ? '-thumb' : ''}.webp`
+  return asset(`/media/archivio/${file}${thumb ? '-thumb' : ''}.webp`)
 }
 
 export interface ArchiveEventItem {

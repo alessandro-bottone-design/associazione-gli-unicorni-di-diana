@@ -1,8 +1,8 @@
-# Fondazione Gli Unicorni di Diana
+# Associazione Gli Unicorni di Diana
 
-Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 9 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D della Fondazione (4 solidali e 3 omaggi gratuiti in sezioni separate) e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
+Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 9 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D dell’Associazione (4 solidali e 3 omaggi gratuiti in sezioni separate) e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
 
-**Sito in produzione**: https://fondazione-gli-unicorni-di-diana-la.vercel.app (dominio Vercel; nessun dominio personalizzato collegato al 18/12/2026).
+**Sito in produzione**: https://alessandro-bottone-design.github.io/associazione-gli-unicorni-di-diana/ (GitHub Pages; nessun dominio personalizzato collegato al 18/12/2026).
 
 ---
 
@@ -12,7 +12,7 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 2. [Struttura delle Cartelle](#2-struttura-delle-cartelle)
 3. [Pannello CMS di Rossella (`/admin`) e Supabase](#3-pannello-cms-di-rossella-admin-e-supabase)
 4. [Aggiornare Loghi, Modelli 3D e Asset](#4-aggiornare-loghi-modelli-3d-e-asset)
-5. [Sviluppo, Collaudo e Deploy su Vercel](#5-sviluppo-collaudo-e-deploy-su-vercel)
+5. [Sviluppo, Collaudo e Deploy su GitHub Pages](#5-sviluppo-collaudo-e-deploy-su-github-pages)
 6. [Stato Attuale e Punti Aperti](#6-stato-attuale-e-punti-aperti)
 
 ---
@@ -25,7 +25,7 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 - **Stile e animazioni**: Tailwind CSS v4, CSS custom tokens (`src/styles.css`), Motion (`motion/react`), Radix UI Dialog, Lucide Icons, font self-hosted **Fraunces** e **Manrope** (`@fontsource`)
 - **Motore 3D**: Three.js + React Three Fiber (`@react-three/fiber`) con decoder **Draco** locale (`public/media/draco/`)
 - **Backend / CMS**: Supabase (Database PostgreSQL, Auth e Storage bucket `media`)
-- **Hosting**: Vercel (build statica SPA in `dist/`)
+- **Hosting**: GitHub Pages (build statica SPA in `dist/`, pubblicata da GitHub Actions)
 
 ### Navigazione e Identità Visiva
 
@@ -37,12 +37,12 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 | # | Ancora | Sezione | Contenuto principale |
 | --- | --- | --- | --- |
 | 1 | `#inizio` | **Hero** | Logo SVG responsive incorniciato dai due Cuori Alati 3D in particelle e invito allo scorrimento. |
-| 2 | `#storia` | **La Storia** | Il racconto essenziale da cui nasce la Fondazione accanto al ritratto di Diana (`ritratto-diana.webp`). |
+| 2 | `#storia` | **La Storia** | Il racconto essenziale da cui nasce l’Associazione accanto al ritratto di Diana (`ritratto-diana.webp`). |
 | 3 | `#obiettivi` | **Come si comincia a donare** | Due percorsi sintetici (*Donare il sangue* dai 18 anni e *Donare il midollo osseo* 18–35 anni con link IBMDR e guida PDF) + banner scuola con chiamata diretta a Rossella. |
 | 4 | `#progetti` | **I progetti in evidenza** | Galleria espandibile (`ExpandableGallery`) alimentata dal CMS con 3 progetti: *Progetto Scuole — Donare è amare*, *Viaggio a Disneyland Paris* e *La cucina delle mamme*. Il click apre una modale (renderizzata con `createPortal` su `document.body`, sopra la navbar). |
 | 5 | `#nuovi-eventi` | **Nuovi eventi** | Schede minimali (foto, badge categoria/data/luogo, titolo e sintesi) affiancate da una finestra 3D a sinistra. |
 | 6 | `#eventi` | **Dove ci siamo incontrati** | Sfera fotografica interattiva (`SphereImageGrid`) trascinabile, con apertura modale del racconto di ogni tappa. Le tappe senza foto mostrano la silhouette segnaposto (`silhouette.webp`) con la dicitura *foto in arrivo*. |
-| 7 | `#gadget` | **I gadget della Fondazione** | Stage 3D con i 4 gadget solidali (t-shirt, felpa, cappello, libro) e pannello descrittivo (`GadgetGallery`). L'unico contatto è il pulsante *Chiama Rossella*. |
+| 7 | `#gadget` | **I gadget dell’Associazione** | Stage 3D con i 4 gadget solidali (t-shirt, felpa, cappello, libro) e pannello descrittivo (`GadgetGallery`). L'unico contatto è il pulsante *Chiama Rossella*. |
 | 8 | `#omaggi` | **Gadget gratuiti** | Spilla, penna e bracciale in 3D, con lo stesso layout di `#gadget` e il badge `Omaggio`. Anche qui si chiama solo Rossella. |
 | 9 | `#contatti` | **Contatti** | Finale monumentale del Cuore Alato 3D sopra una card essenziale con i soli contatti diretti: telefono (`tel:+393382974641`), Instagram e Facebook. |
 
@@ -69,7 +69,7 @@ Gestita da `src/worldflight/ImmersiveWorldCanvas.tsx` (caricata in lazy-loading 
 I gadget sono divisi in due sezioni, ciascuna con il proprio stage 3D (`GadgetGallery`):
 
 - **`#gadget`, 4 articoli solidali** (contributo indicato nel badge): `T-shirt`, `Felpa`, `Cappello`, `Libro`.
-- **`#omaggi`, 3 omaggi gratuiti** (badge `Omaggio`, nota *"Spilla, penna e bracciale sono omaggi della Fondazione: chiedili a Rossella."*): `Spilla`, `Penna`, `Bracciale`.
+- **`#omaggi`, 3 omaggi gratuiti** (badge `Omaggio`, nota *"Spilla, penna e bracciale sono omaggi dell’Associazione: chiedili a Rossella."*): `Spilla`, `Penna`, `Bracciale`.
 
 In ogni stage il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri ruotano dolcemente negli slot orbitali circostanti (`HALO_SLOTS`, divisi per tipologia `solidale`/`gratuito` e con varianti desktop e mobile) e possono essere cliccati in 3D per portarli al centro. I gadget dell'altro gruppo sono nascosti e non cliccabili; il passaggio tra `#gadget` e `#omaggi` avviene in dissolvenza.
 
@@ -104,7 +104,7 @@ Il chunk 3D supera i 500 kB (avviso di Vite atteso): è il principale margine di
 ├── package.json                      # Dipendenze e script npm (Node 24)
 ├── tsconfig.json                     # Configurazione TypeScript strict
 ├── vite.config.ts                    # Configurazione Vite 8 + Tailwind v4 + alias @/
-├── vercel.json                       # Rewrite SPA (/admin), security headers e cache media
+├── .github/workflows/deploy.yml      # Build e deploy su GitHub Pages a ogni push su main
 │
 ├── src/
 │   ├── main.tsx                      # Router React (/ e /admin) + import font locali
@@ -166,7 +166,7 @@ Il chunk 3D supera i 500 kB (avviso di Vite atteso): è il principale margine di
 
 - Il pannello è raggiungibile direttamente all'indirizzo **`/admin`** (ad esempio `https://<tuo-dominio>/admin`).
 - Il link pubblico al pannello è stato rimosso dal footer per mantenere la sezione `#contatti` minimale; Rossella può salvare `/admin` nei preferiti del browser.
-- **Supabase in pausa**: il progetto è sul piano gratuito e viene messo in pausa dopo circa una settimana senza attività. In quel caso `/admin` non funziona e la landing mostra i contenuti di fallback. Per riattivarlo: dashboard Supabase → progetto *Fondazione Gli Unicorni di Diana* → **Restore project** (qualche minuto).
+- **Supabase in pausa**: il progetto è sul piano gratuito e viene messo in pausa dopo circa una settimana senza attività. In quel caso `/admin` non funziona e la landing mostra i contenuti di fallback. Per riattivarlo: dashboard Supabase → progetto *Associazione Gli Unicorni di Diana* → **Restore project** (qualche minuto).
 - L'accesso è protetto tramite **Supabase Auth** (`signInWithPassword` con email e password, più il recupero password descritto sotto). Le modifiche in scrittura sulle tabelle e sullo storage sono consentite solo agli utenti autenticati secondo le policy RLS di Supabase.
 
 ### Password dimenticata?
@@ -247,7 +247,7 @@ I sorgenti originali `.fbx` sono archiviati in `originali/modelli-fbx/`. Per agg
 
 ---
 
-## 5. Sviluppo, Collaudo e Deploy su Vercel
+## 5. Sviluppo, Collaudo e Deploy su GitHub Pages
 
 ### Requisiti e Comandi
 
@@ -285,7 +285,7 @@ VITE_SUPABASE_PUBLISHABLE_KEY=<chiave-pubblica-supabase>
 VITE_SITE_URL=https://<tuo-dominio>
 ```
 
-Su Vercel imposta le stesse variabili nelle **Environment Variables** del progetto (*Production* e *Preview*). `src/lib/supabase.ts` supporta sia `VITE_SUPABASE_PUBLISHABLE_KEY` sia la legacy `VITE_SUPABASE_ANON_KEY`, con fallback integrato verso il progetto Supabase di produzione. Se `VITE_SITE_URL` manca, `vite.config.ts` usa `VERCEL_PROJECT_PRODUCTION_URL` (fornita da Vercel); se manca anche questa, canonical/og:url/sitemap non vengono valorizzati.
+In produzione le variabili Supabase sono **Repository variables** di GitHub (*Settings → Secrets and variables → Actions → Variables*): `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. `VITE_BASE` e `VITE_SITE_URL` sono già impostate nel workflow `.github/workflows/deploy.yml`. In locale `VITE_BASE` vale `/` di default. `src/lib/supabase.ts` supporta sia `VITE_SUPABASE_PUBLISHABLE_KEY` sia la legacy `VITE_SUPABASE_ANON_KEY`, con fallback integrato verso il progetto Supabase di produzione. Se `VITE_SITE_URL` manca, canonical/og:url/sitemap non vengono valorizzati.
 
 ### Collaudo Rapido Pre-Rilascio
 
@@ -298,17 +298,23 @@ Prima di promuovere una release in produzione:
    - **Sezione Contatti (`#contatti`)**: presenza dei soli 3 pulsanti (Telefono, Instagram, Facebook). Nessun riferimento a IBAN o bonifici in tutto il sito.
    - **Pannello `/admin`**: caricamento corretto della rotta SPA, login, flusso *Password dimenticata?*, visualizzazione delle 4 schede e salvataggio su Supabase.
 
-### Deploy su Vercel e Rollback
+### Deploy su GitHub Pages e Rollback
 
-Il file `vercel.json` configura automaticamente:
+Il workflow `.github/workflows/deploy.yml` si avvia a ogni push su `main` (o a mano da **Actions → Run workflow**) e:
 
-- **Framework**: `vite` (`installCommand: "npm ci"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`).
-- **Rewrite SPA**: tutte le rotte (`/(.*)`) puntano a `/index.html` così `/admin` risponde correttamente anche al ricaricamento diretto della pagina.
-- **Header HTTP**: security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) e `Cache-Control` ottimizzato su `/media/(.*)`.
+- esegue `npm ci` e `npm run build` con `VITE_BASE=/associazione-gli-unicorni-di-diana/` e `VITE_SITE_URL=https://alessandro-bottone-design.github.io/associazione-gli-unicorni-di-diana`, più le due variabili Supabase lette dalle Repository variables;
+- copia `dist/index.html` in `dist/404.html` (fallback SPA: così `/admin` risponde anche al ricaricamento diretto) e crea `dist/.nojekyll`;
+- pubblica `dist/` con `actions/deploy-pages`.
 
-**Deploy**: ogni push su `main` (o comando `vercel --prod` dalla CLI Vercel) avvia la build e pubblica in produzione il contenuto di `dist/`. Gli altri branch generano deploy di anteprima protetti da login Vercel.
+**Una tantum**: nel repository `associazione-gli-unicorni-di-diana` vai in **Settings → Pages** e imposta **Source: GitHub Actions**, poi crea le due Repository variables Supabase.
 
-**Rollback**: dalla dashboard Vercel del progetto, apri la scheda **Deployments**, seleziona l'ultimo deploy stabile precedente e clicca **Instant Rollback** (o **Promote to Production**). Il ripristino è immediato e non richiede una nuova compilazione.
+**Deploy**: push su `main` = produzione. Non esistono anteprime per gli altri branch.
+
+**Limiti**: GitHub Pages non permette header HTTP personalizzati (security headers, `Cache-Control`). La cache dei media è quella di default di Pages; il tag `<meta name="referrer">` in `index.html` copre solo la policy referrer.
+
+**Rollback**: apri la scheda **Actions**, scegli l'ultima esecuzione riuscita precedente e clicca **Re-run all jobs**, oppure esegui `git revert` del commit problematico e fai push su `main`.
+
+**Dominio personalizzato**: configuralo in **Settings → Pages → Custom domain**, poi imposta `VITE_BASE=/` e `VITE_SITE_URL=https://<tuo-dominio>` nel workflow.
 
 ---
 
@@ -327,6 +333,6 @@ Il file `vercel.json` configura automaticamente:
 
 1. **Recupero password**: completare la configurazione Supabase descritta nella sezione 3 (Redirect URL di produzione, template email in italiano, SMTP personalizzato) e provare il flusso con l'email di Rossella.
 2. **Foto mancanti** in `#eventi`: *Incontro al liceo Labriola* e *La cucina delle mamme* usano ancora la silhouette (per la cucina è disponibile `progetto-cucina.webp`). Si aggiornano da `/admin` → *Archivio Sfera Eventi*.
-3. **Dominio personalizzato**: se la Fondazione ne ha uno, collegarlo su Vercel e impostare `VITE_SITE_URL`.
-4. **Altri pulsanti verso Rossella** fuori dai gadget (*Chiama Rossella* in `#obiettivi`, *Sostieni il viaggio con Rossella* nella scheda Disneyland): lasciati di proposito, da confermare con la Fondazione.
-5. **Dati legali** (codice fiscale, privacy policy): non presenti sul sito, da valutare con la Fondazione.
+3. **Dominio personalizzato**: se l’Associazione ne ha uno, collegarlo da Settings → Pages di GitHub e impostare `VITE_BASE=/` e `VITE_SITE_URL` nel workflow.
+4. **Altri pulsanti verso Rossella** fuori dai gadget (*Chiama Rossella* in `#obiettivi`, *Sostieni il viaggio con Rossella* nella scheda Disneyland): lasciati di proposito, da confermare con l’Associazione.
+5. **Dati legali** (codice fiscale, privacy policy): non presenti sul sito, da valutare con l’Associazione.
