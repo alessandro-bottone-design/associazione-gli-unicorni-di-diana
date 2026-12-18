@@ -2,6 +2,8 @@
 
 Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 9 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D della Fondazione (4 solidali e 3 omaggi gratuiti in sezioni separate) e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
 
+**Sito in produzione**: https://fondazione-gli-unicorni-di-diana-la.vercel.app (dominio Vercel; nessun dominio personalizzato collegato al 18/12/2026).
+
 ---
 
 ## Indice
@@ -11,6 +13,7 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 3. [Pannello CMS di Rossella (`/admin`) e Supabase](#3-pannello-cms-di-rossella-admin-e-supabase)
 4. [Aggiornare Loghi, Modelli 3D e Asset](#4-aggiornare-loghi-modelli-3d-e-asset)
 5. [Sviluppo, Collaudo e Deploy su Vercel](#5-sviluppo-collaudo-e-deploy-su-vercel)
+6. [Stato Attuale e Punti Aperti](#6-stato-attuale-e-punti-aperti)
 
 ---
 
@@ -36,9 +39,9 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 | 1 | `#inizio` | **Hero** | Logo SVG responsive incorniciato dai due Cuori Alati 3D in particelle e invito allo scorrimento. |
 | 2 | `#storia` | **La Storia** | Il racconto essenziale da cui nasce la Fondazione accanto al ritratto di Diana (`ritratto-diana.webp`). |
 | 3 | `#obiettivi` | **Come si comincia a donare** | Due percorsi sintetici (*Donare il sangue* dai 18 anni e *Donare il midollo osseo* 18–35 anni con link IBMDR e guida PDF) + banner scuola con chiamata diretta a Rossella. |
-| 4 | `#progetti` | **I progetti in evidenza** | Galleria espandibile (`ExpandableGallery`) alimentata dal CMS per i progetti nelle scuole e in ospedale. |
+| 4 | `#progetti` | **I progetti in evidenza** | Galleria espandibile (`ExpandableGallery`) alimentata dal CMS con 3 progetti: *Progetto Scuole — Donare è amare*, *Viaggio a Disneyland Paris* e *La cucina delle mamme*. Il click apre una modale (renderizzata con `createPortal` su `document.body`, sopra la navbar). |
 | 5 | `#nuovi-eventi` | **Nuovi eventi** | Schede minimali (foto, badge categoria/data/luogo, titolo e sintesi) affiancate da una finestra 3D a sinistra. |
-| 6 | `#eventi` | **Dove ci siamo incontrati** | Sfera fotografica interattiva (`SphereImageGrid`) trascinabile, con apertura modale del racconto di ogni tappa. |
+| 6 | `#eventi` | **Dove ci siamo incontrati** | Sfera fotografica interattiva (`SphereImageGrid`) trascinabile, con apertura modale del racconto di ogni tappa. Le tappe senza foto mostrano la silhouette segnaposto (`silhouette.webp`) con la dicitura *foto in arrivo*. |
 | 7 | `#gadget` | **I gadget della Fondazione** | Stage 3D con i 4 gadget solidali (t-shirt, felpa, cappello, libro) e pannello descrittivo (`GadgetGallery`). L'unico contatto è il pulsante *Chiama Rossella*. |
 | 8 | `#omaggi` | **Gadget gratuiti** | Spilla, penna e bracciale in 3D, con lo stesso layout di `#gadget` e il badge `Omaggio`. Anche qui si chiama solo Rossella. |
 | 9 | `#contatti` | **Contatti** | Finale monumentale del Cuore Alato 3D sopra una card essenziale con i soli contatti diretti: telefono (`tel:+393382974641`), Instagram e Facebook. |
@@ -68,9 +71,27 @@ I gadget sono divisi in due sezioni, ciascuna con il proprio stage 3D (`GadgetGa
 - **`#gadget`, 4 articoli solidali** (contributo indicato nel badge): `T-shirt`, `Felpa`, `Cappello`, `Libro`.
 - **`#omaggi`, 3 omaggi gratuiti** (badge `Omaggio`, nota *"Spilla, penna e bracciale sono omaggi della Fondazione: chiedili a Rossella."*): `Spilla`, `Penna`, `Bracciale`.
 
-In ogni stage il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri ruotano dolcemente negli slot orbitali circostanti (`HALO_SLOTS`, varianti desktop e mobile) e possono essere cliccati in 3D per portarli al centro.
+In ogni stage il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri ruotano dolcemente negli slot orbitali circostanti (`HALO_SLOTS`, divisi per tipologia `solidale`/`gratuito` e con varianti desktop e mobile) e possono essere cliccati in 3D per portarli al centro. I gadget dell'altro gruppo sono nascosti e non cliccabili; il passaggio tra `#gadget` e `#omaggi` avviene in dissolvenza.
 
-**Contatti gadget**: per richiedere qualsiasi gadget c'è solo il pulsante *Chiama Rossella* (`tel:`). Non ci sono IBAN, bonifici o altri canali di pagamento sul sito.
+Per i gratuiti, che hanno forme molto diverse (la penna è sottile e lunga), ogni modello viene normalizzato in base al proprio bounding box (`normScales`) e gli slot laterali sono ingranditi (`kindHaloBoost`), così tutti e tre restano ben visibili. Se si sostituisce un modello e appare troppo grande o piccolo, intervenire su questi valori in `ImmersiveWorldCanvas.tsx`.
+
+La selezione è gestita in `src/App.tsx` con due stati separati (`selectedSolidaleId`, `selectedOmaggioId`), che di default puntano al primo gadget di ciascun tipo nell'ordine del CMS.
+
+**Contatti gadget**: per richiedere qualsiasi gadget c'è solo il pulsante *Chiama Rossella* (`tel:`). Non ci sono IBAN, bonifici o altri canali di pagamento sul sito: l'IBAN è stato rimosso anche dalla locandina *Natale solidale* (ritagliata; l'originale è in `originali/immagini-riferimento/natale-solidale-con-iban.webp`). Prima di caricare nuove locandine, verificare che non riportino dati bancari.
+
+### Caricamento e Prestazioni
+
+Il bundle iniziale contiene solo React, Router, Motion e i contenuti locali. Le parti pesanti si caricano a richiesta (`lazy()` + `Suspense`), con segnaposto della stessa dimensione per evitare salti di layout:
+
+| Chunk | Caricato quando |
+| --- | --- |
+| `ImmersiveWorldCanvas` (Three.js + R3F + modelli) | subito dopo il primo render, dietro `CanvasErrorBoundary` |
+| `img-sphere` (sfera eventi) | al render di `#eventi` |
+| `gallery-animation` (galleria progetti) | al render di `#progetti` |
+| `supabase` (client) | dentro `useCmsContent` con `import()` dinamico, dopo aver mostrato i contenuti locali |
+| `AdminPage` | solo sulla rotta `/admin` |
+
+Il chunk 3D supera i 500 kB (avviso di Vite atteso): è il principale margine di ottimizzazione futuro.
 
 ---
 
@@ -123,15 +144,15 @@ In ogni stage il modello selezionato è in primo piano (ruotabile trascinando co
 │       ├── og-cover.jpg              # Cover Open Graph (logo + cuori alati)
 │       ├── favicon-32.png            # Favicon PNG 32x32 (fallback)
 │       ├── apple-touch-icon.png      # Icona per iOS / home screen
-│       ├── silhouette.webp           # Asset grafico ausiliario
+│       ├── silhouette.webp           # Segnaposto per le tappe di #eventi senza foto
 │       ├── gadget/                   # 7 modelli .glb (Draco) + 7 anteprime .webp
-│       ├── archivio/                 # Foto eventi/progetti (.webp, -thumb.webp) + guida-midollo.pdf
+│       ├── archivio/                 # Foto eventi/progetti (.webp, -thumb.webp, progetto-*.webp) + guida-midollo.pdf
 │       └── draco/                    # Decoder Draco locale (.js / .wasm)
 │
 └── originali/                        # Sorgenti di lavoro e archivio storico (non pubblicati in dist/)
     ├── loghi-svg/                    # Sorgenti SVG originali (LogoOrizzontale, LogoVerticale, Pittogramma)
     ├── modelli-fbx/                  # Modelli 3D sorgente .fbx dei gadget
-    ├── immagini-riferimento/         # Materiale grafico di riferimento (Diana.png, Merch.png, ...)
+    ├── immagini-riferimento/         # Materiale di riferimento (Diana.png, Merch.png, ...) + locandine originali con IBAN
     └── archivio-v1/
         ├── code/                     # File sorgente della v1 sostituiti dal motore unificato
         └── media/                    # Asset 3D unicorno della v1 non più utilizzati
@@ -145,6 +166,7 @@ In ogni stage il modello selezionato è in primo piano (ruotabile trascinando co
 
 - Il pannello è raggiungibile direttamente all'indirizzo **`/admin`** (ad esempio `https://<tuo-dominio>/admin`).
 - Il link pubblico al pannello è stato rimosso dal footer per mantenere la sezione `#contatti` minimale; Rossella può salvare `/admin` nei preferiti del browser.
+- **Supabase in pausa**: il progetto è sul piano gratuito e viene messo in pausa dopo circa una settimana senza attività. In quel caso `/admin` non funziona e la landing mostra i contenuti di fallback. Per riattivarlo: dashboard Supabase → progetto *Fondazione Gli Unicorni di Diana* → **Restore project** (qualche minuto).
 - L'accesso è protetto tramite **Supabase Auth** (`signInWithPassword` con email e password, più il recupero password descritto sotto). Le modifiche in scrittura sulle tabelle e sullo storage sono consentite solo agli utenti autenticati secondo le policy RLS di Supabase.
 
 ### Password dimenticata?
@@ -178,7 +200,7 @@ Quando Rossella carica un'immagine da qualsiasi scheda in `/admin`:
 
 ### Tabelle Database Supabase
 
-Il progetto utilizza 4 tabelle nello schema `public` (lette in sola lettura pubblica tramite `useCmsContent.ts` filtrando `is_visible = true` e ordinando per `sort_order ASC`):
+Il progetto utilizza 4 tabelle nello schema `public`, tutte con RLS attiva (lette in sola lettura pubblica tramite `useCmsContent.ts` filtrando `is_visible = true` e ordinando per `sort_order ASC`):
 
 | Tabella | Sezione servita | Colonne principali |
 | --- | --- | --- |
@@ -233,6 +255,7 @@ I sorgenti originali `.fbx` sono archiviati in `originali/modelli-fbx/`. Per agg
 
 ```sh
 # 0. Una tantum: il repo sta su un disco esterno exFAT che altera i permessi dei file
+#    (i file di sistema macOS "._*" sono già esclusi in .gitignore)
 git config core.fileMode false
 
 # 1. Installa le dipendenze con lockfile esatto
@@ -283,6 +306,27 @@ Il file `vercel.json` configura automaticamente:
 - **Rewrite SPA**: tutte le rotte (`/(.*)`) puntano a `/index.html` così `/admin` risponde correttamente anche al ricaricamento diretto della pagina.
 - **Header HTTP**: security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) e `Cache-Control` ottimizzato su `/media/(.*)`.
 
-**Deploy**: ogni push sul branch principale (o comando `vercel --prod` dalla CLI Vercel) avvia la build e pubblica automaticamente il contenuto di `dist/`.
+**Deploy**: ogni push su `main` (o comando `vercel --prod` dalla CLI Vercel) avvia la build e pubblica in produzione il contenuto di `dist/`. Gli altri branch generano deploy di anteprima protetti da login Vercel.
 
 **Rollback**: dalla dashboard Vercel del progetto, apri la scheda **Deployments**, seleziona l'ultimo deploy stabile precedente e clicca **Instant Rollback** (o **Promote to Production**). Il ripristino è immediato e non richiede una nuova compilazione.
+
+---
+
+## 6. Stato Attuale e Punti Aperti
+
+**Versione online** (18/12/2026, commit `620fa55`):
+
+- 9 sezioni, con *Nuovi eventi* prima di *Dove ci siamo incontrati*.
+- Hero con solo il logo grande e i Cuori Alati 3D (nessun unicorno 3D, nessun ritratto in Hero).
+- Progetti in evidenza: scuole, Disneyland Paris, cucina delle mamme.
+- Gadget solidali (`#gadget`) e gratuiti (`#omaggi`) in sezioni separate, contatto solo con Rossella.
+- Nessun IBAN sul sito.
+- CMS `/admin` con recupero password.
+
+**Punti aperti:**
+
+1. **Recupero password**: completare la configurazione Supabase descritta nella sezione 3 (Redirect URL di produzione, template email in italiano, SMTP personalizzato) e provare il flusso con l'email di Rossella.
+2. **Foto mancanti** in `#eventi`: *Incontro al liceo Labriola* e *La cucina delle mamme* usano ancora la silhouette (per la cucina è disponibile `progetto-cucina.webp`). Si aggiornano da `/admin` → *Archivio Sfera Eventi*.
+3. **Dominio personalizzato**: se la Fondazione ne ha uno, collegarlo su Vercel e impostare `VITE_SITE_URL`.
+4. **Altri pulsanti verso Rossella** fuori dai gadget (*Chiama Rossella* in `#obiettivi`, *Sostieni il viaggio con Rossella* nella scheda Disneyland): lasciati di proposito, da confermare con la Fondazione.
+5. **Dati legali** (codice fiscale, privacy policy): non presenti sul sito, da valutare con la Fondazione.
