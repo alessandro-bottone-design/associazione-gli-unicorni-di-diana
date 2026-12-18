@@ -3,6 +3,7 @@ import { Component, Suspense, useEffect, useMemo, useRef } from 'react'
 import type { ReactNode } from 'react'
 import {
   BufferAttribute,
+  Box3,
   CanvasTexture,
   CatmullRomCurve3,
   Color,
@@ -101,10 +102,10 @@ function sampleHeartPoints(image: HTMLImageElement, count: number): Float32Array
 }
 
 function buildFormations(heartPts: Float32Array, count: number, narrow: boolean, aspect: number) {
-  // 8 formations corresponding to the 8 vertical sections:
+  // 9 formations corresponding to the 9 vertical sections:
   // 0: #inizio, 1: #storia, 2: #obiettivi, 3: #progetti,
-  // 4: #nuovi-eventi, 5: #eventi, 6: #gadget, 7: #contatti
-  const formations = Array.from({ length: 8 }, () => new Float32Array(count * 3))
+  // 4: #nuovi-eventi, 5: #eventi, 6: #gadget, 7: #omaggi, 8: #contatti
+  const formations = Array.from({ length: 9 }, () => new Float32Array(count * 3))
   const half = Math.floor(count / 2)
   const spreadX = Math.min(4.85, aspect * (narrow ? 2.1 : 2.95))
 
@@ -233,13 +234,34 @@ function buildFormations(heartPts: Float32Array, count: number, narrow: boolean,
       }
     }
 
-    // --- 7. #contatti (Peak Finale): Grand Monumental 3D Winged Heart centered above Contacts ---
+    // --- 7. #omaggi: smaller winged heart + double pedestal ring on the LEFT (same layout as #gadget, different silhouette) ---
+    {
+      const cx = narrow ? 0 : -Math.min(2.45, spreadX * 0.6)
+      const cy = narrow ? 1.05 : -0.05
+      if (i < count * 0.65) {
+        const sIdx = Math.min(count - 1, Math.floor((i / (count * 0.65)) * count)) * 3
+        const scale = narrow ? 2.05 : 3.2
+        formations[7][i3] = cx + heartPts[sIdx] * scale
+        formations[7][i3 + 1] = cy + 0.1 + heartPts[sIdx + 1] * scale
+        formations[7][i3 + 2] = -1.25
+      } else {
+        // Two concentric horizontal rings beneath/around the free gadgets
+        const ringAngle = ((i - count * 0.65) / (count * 0.35)) * Math.PI * 2 * 2
+        const outer = i % 2 === 0
+        const radius = (narrow ? (outer ? 1.6 : 1.05) : outer ? 1.9 : 1.5) + (r1 - 0.5) * 0.2
+        formations[7][i3] = cx + Math.cos(ringAngle) * radius
+        formations[7][i3 + 1] = cy - 1.1 + Math.sin(ringAngle) * 0.26 + (outer ? 0 : 0.06)
+        formations[7][i3 + 2] = Math.sin(ringAngle) * radius * 0.75 - 0.4
+      }
+    }
+
+    // --- 8. #contatti (Peak Finale): Grand Monumental 3D Winged Heart centered above Contacts ---
     {
       const scale = narrow ? 3.25 : 5.15
       const cy = narrow ? 1.45 : 1.18
-      formations[7][i3] = hx * scale
-      formations[7][i3 + 1] = cy + hy * scale
-      formations[7][i3 + 2] = 0.45 + hz * 2.2
+      formations[8][i3] = hx * scale
+      formations[8][i3 + 1] = cy + hy * scale
+      formations[8][i3 + 2] = 0.45 + hz * 2.2
     }
   }
 
@@ -305,33 +327,41 @@ function makeBackgroundRibbon(side: number) {
   return geometry
 }
 
-// Halo slots for the 6 non-selected 3D gadgets around the foreground model on the LEFT side of the viewport
-const DESKTOP_GADGET_HALO: [number, number, number][] = [
-  [-3.95, 1.15, -1.75],
-  [-2.95, 1.62, -2.25],
-  [-1.75, 1.62, -2.25],
-  [-0.85, 1.15, -1.75],
-  [-3.85, -1.05, -1.65],
-  [-0.95, -1.05, -1.65],
-]
-
-const MOBILE_GADGET_HALO: [number, number, number][] = [
-  [-1.25, 1.85, -1.85],
-  [-0.45, 2.18, -2.2],
-  [0.45, 2.18, -2.2],
-  [1.25, 1.85, -1.85],
-  [-1.18, 0.35, -1.75],
-  [1.18, 0.35, -1.75],
-]
+// Halo slots around the foreground model on the LEFT side of the viewport (one set per gadget group)
+const HALO_SLOTS: Record<'solidale' | 'gratuito', { desktop: [number, number, number][]; mobile: [number, number, number][] }> = {
+  solidale: {
+    desktop: [
+      [-3.95, 1.15, -1.75],
+      [-0.85, 1.15, -1.75],
+      [-2.35, 1.75, -2.3],
+    ],
+    mobile: [
+      [-1.25, 1.85, -1.85],
+      [1.25, 1.85, -1.85],
+      [0, 2.3, -2.2],
+    ],
+  },
+  gratuito: {
+    desktop: [
+      [-4.2, 1.6, -1.5],
+      [-0.65, 1.25, -1.4],
+    ],
+    mobile: [
+      [-1.2, 1.95, -1.4],
+      [1.2, 1.95, -1.4],
+    ],
+  },
+}
 
 interface WorldProps {
   gadgets: readonly SolidarityProduct[]
-  selectedGadgetId: string
+  selectedSolidaleId: string
+  selectedOmaggioId: string
   onSelectGadget: (id: string) => void
   reducedMotion: boolean
 }
 
-function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMotion }: WorldProps) {
+function ImmersiveWorld({ gadgets, selectedSolidaleId, selectedOmaggioId, onSelectGadget, reducedMotion }: WorldProps) {
   const heartTexture = useLoader(TextureLoader, illustrations.wingedHeart)
   const gltfs = useLoader(GLTFLoader, defaultMerchUrls, (loader) => loader.setDRACOLoader(dracoLoader))
   const { camera, gl, invalidate, size } = useThree()
@@ -346,6 +376,7 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
   const gadgetGroupRef = useRef<Group>(null!)
   const itemRefs = useRef<(Group | null)[]>([])
   const hoveredGadgetIndex = useRef<number | null>(null)
+  const presenceByIndex = useRef<number[]>([])
 
   const scrollState = useRef({
     targetAct: 0,
@@ -416,15 +447,45 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
     [items, scenesByUrl, gltfs],
   )
 
+  // Per-item normalization for the "gratuito" group: thin/long items (pen) get a boost so all three read at similar visual size
+  const normScales = useMemo(() => {
+    const measures = clonedScenes.map((scene) => {
+      const size = new Box3().setFromObject(scene).getSize(new Vector3())
+      const dims = [size.x, size.y, size.z].sort((a, b) => b - a)
+      return (dims[0] + dims[1]) / 2
+    })
+    const gratuitoMeasures = measures.filter((m, i) => items[i]?.kind === 'gratuito' && m > 0)
+    const ref = gratuitoMeasures.length
+      ? gratuitoMeasures.reduce((a, b) => a + b, 0) / gratuitoMeasures.length
+      : 1
+    return measures.map((m, i) =>
+      items[i]?.kind === 'gratuito' && m > 0 ? MathUtils.clamp(ref / m, 0.5, 3) : 1,
+    )
+  }, [clonedScenes, items])
+
   const currentTransforms = useMemo(
     () => items.map(() => ({ x: -2.35, y: 0, z: 0, scale: 0.001 })),
     [items],
   )
 
-  const selectedIndex = Math.max(
-    0,
-    items.findIndex((item) => item.id === selectedGadgetId),
-  )
+  // Per-item layout: group (kind), whether it is the group's hero and its halo rank among the same-kind items
+  const layout = useMemo(() => {
+    const selectedIds: Record<'solidale' | 'gratuito', string> = {
+      solidale: selectedSolidaleId,
+      gratuito: selectedOmaggioId,
+    }
+    const heroIndex: Record<'solidale' | 'gratuito', number> = { solidale: -1, gratuito: -1 }
+    ;(['solidale', 'gratuito'] as const).forEach((kind) => {
+      const idx = items.findIndex((item) => item.kind === kind && item.id === selectedIds[kind])
+      heroIndex[kind] = idx >= 0 ? idx : items.findIndex((item) => item.kind === kind)
+    })
+    const haloCount = { solidale: 0, gratuito: 0 }
+    return items.map((item, index) => {
+      const isHero = heroIndex[item.kind] === index
+      const haloRank = isHero ? -1 : haloCount[item.kind]++
+      return { kind: item.kind, isHero, haloRank }
+    })
+  }, [items, selectedSolidaleId, selectedOmaggioId])
 
   useEffect(() => {
     itemRefs.current.length = items.length
@@ -438,9 +499,9 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
     dragState.current.pitch = 0.06
     dragState.current.yawVel = 0
     if (reducedMotion) invalidate()
-  }, [selectedGadgetId, reducedMotion, invalidate])
+  }, [selectedSolidaleId, selectedOmaggioId, reducedMotion, invalidate])
 
-  // Measure the 8 section offsets and map vertical scroll -> continuous act index [0 .. 7]
+  // Measure the 9 section offsets and map vertical scroll -> continuous act index [0 .. 8]
   useEffect(() => {
     function measureSections() {
       const tops = chapters.map(({ id }) => {
@@ -502,7 +563,8 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
     function onPointerDown(event: PointerEvent) {
       if (event.button !== 0) return
       const act = scrollState.current.currentAct
-      if (act < 5.35 || act > 6.65) return
+      // #gadget (act 6) and #omaggi (act 7) stages
+      if (act < 5.35 || act > 7.65) return
       dragState.current.active = true
       dragState.current.moved = 0
       dragState.current.lastX = event.clientX
@@ -591,9 +653,9 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
     const cursorWorldY = p.currentY * 3.9
     const velStretch = reducedMotion ? 0 : MathUtils.clamp(s.velocity * 0.08, -0.45, 0.45)
 
-    // Orbital rotation angle when near Act 5 (#eventi) or Act 6 (#gadget)
+    // Orbital rotation angle from Act 5 (#eventi) through Act 6 (#gadget) and Act 7 (#omaggi)
     const orbitWeight =
-      MathUtils.smoothstep(clampedAct, 4.3, 4.85) * (1 - MathUtils.smoothstep(clampedAct, 6.2, 6.75))
+      MathUtils.smoothstep(clampedAct, 4.3, 4.85) * (1 - MathUtils.smoothstep(clampedAct, 7.2, 7.75))
     const orbitSpin = reducedMotion ? 0 : time * 0.28 * orbitWeight
     const cosSpin = Math.cos(orbitSpin)
     const sinSpin = Math.sin(orbitSpin)
@@ -651,19 +713,20 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
     }
     positions.needsUpdate = true
 
-    // 5. 3D Gadget Models Stage on the LEFT when scrolled to Act 6 (#gadget)
-    const gadgetPresence =
-      MathUtils.smoothstep(clampedAct, 5.25, 5.75) * (1 - MathUtils.smoothstep(clampedAct, 6.32, 6.78))
-    const gadgetVisible = gadgetPresence > 0.005
+    // 5. 3D Gadget Models Stage on the LEFT: solidali at Act 6 (#gadget), gratuiti at Act 7 (#omaggi)
+    const presenceSolidale =
+      MathUtils.smoothstep(clampedAct, 5.25, 5.75) * (1 - MathUtils.smoothstep(clampedAct, 6.3, 6.75))
+    const presenceGratuito =
+      MathUtils.smoothstep(clampedAct, 6.25, 6.75) * (1 - MathUtils.smoothstep(clampedAct, 7.3, 7.75))
+    const gadgetVisible = presenceSolidale > 0.005 || presenceGratuito > 0.005
     gadgetGroupRef.current.visible = gadgetVisible
 
     if (gadgetVisible) {
       const heroPos: [number, number, number] = narrow
         ? [0, 0.95, 2.2]
         : [-Math.min(2.35, aspect * 1.55), -0.12, 2.4]
-      const haloSlots = narrow ? MOBILE_GADGET_HALO : DESKTOP_GADGET_HALO
-      const heroScale = (narrow ? 1.52 : 2.05) * gadgetPresence
-      const haloBaseScale = (narrow ? 0.65 : 0.88) * gadgetPresence
+      const heroBaseScale = narrow ? 1.52 : 2.05
+      const haloBaseScale = narrow ? 0.65 : 0.88
 
       if (!dragState.current.active) {
         if (Math.abs(dragState.current.yawVel) > 0.0004) {
@@ -675,21 +738,28 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
       }
 
       const itemLerp = 1 - Math.exp(-8.5 * dt)
-      let haloCursor = 0
 
-      items.forEach((_, index) => {
+      items.forEach((item, index) => {
         const group = itemRefs.current[index]
         if (!group) return
 
-        group.visible = true
+        const presence = item.kind === 'gratuito' ? presenceGratuito : presenceSolidale
+        presenceByIndex.current[index] = presence
+        group.visible = presence > 0.005
+        if (!group.visible) return
 
-        const isSelected = index === selectedIndex
+        const info = layout[index]
+        const isSelected = info.isHero
         const isHovered = hoveredGadgetIndex.current === index
-        const slotPos = haloSlots[haloCursor % haloSlots.length]
-        if (!isSelected) haloCursor++
+        const slots = narrow ? HALO_SLOTS[item.kind].mobile : HALO_SLOTS[item.kind].desktop
+        const slotPos = slots[Math.max(0, info.haloRank) % slots.length]
 
         const targetPos = isSelected ? heroPos : slotPos
-        const targetScale = isSelected ? heroScale : haloBaseScale * (isHovered ? 1.12 : 1)
+        const kindHaloBoost = item.kind === 'gratuito' ? 1.9 : 1
+        const targetScale =
+          (isSelected ? heroBaseScale : haloBaseScale * kindHaloBoost * (isHovered ? 1.12 : 1)) *
+          presence *
+          (normScales[index] ?? 1)
 
         const cur = currentTransforms[index] ?? {
           x: targetPos[0],
@@ -712,7 +782,7 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
         if (isSelected) {
           group.rotation.set(dragState.current.pitch, dragState.current.yaw, 0)
         } else {
-          const restYaw = (index - selectedIndex) * 0.28 + (isHovered ? 0.16 : 0)
+          const restYaw = (info.haloRank - 0.5) * 0.4 + (isHovered ? 0.16 : 0)
           group.rotation.set(0.08, restYaw, 0)
         }
       })
@@ -759,7 +829,7 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
         />
       </points>
 
-      {/* 3D Gadget Models Stage on the Left in Act 6 (#gadget) */}
+      {/* 3D Gadget Models Stage on the Left in Act 6 (#gadget) and Act 7 (#omaggi) */}
       <group ref={gadgetGroupRef} visible={false}>
         <pointLight position={[-2.2, 2.4, 4.5]} intensity={11} distance={18} decay={2} color="#fffaff" />
         <pointLight position={[-4.2, 0.2, 3.0]} intensity={6} distance={15} decay={2} color="#efe4ff" />
@@ -770,9 +840,10 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
               itemRefs.current[index] = el
             }}
             onPointerOver={(event) => {
+              if ((presenceByIndex.current[index] ?? 0) < 0.5) return
               event.stopPropagation()
               hoveredGadgetIndex.current = index
-              gl.domElement.style.cursor = index === selectedIndex ? 'grab' : 'pointer'
+              gl.domElement.style.cursor = layout[index]?.isHero ? 'grab' : 'pointer'
             }}
             onPointerOut={(event) => {
               event.stopPropagation()
@@ -782,6 +853,7 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
               }
             }}
             onClick={(event) => {
+              if ((presenceByIndex.current[index] ?? 0) < 0.5) return
               event.stopPropagation()
               if (dragState.current.moved > 8) return
               onSelectGadget(product.id)
@@ -797,16 +869,19 @@ function ImmersiveWorld({ gadgets, selectedGadgetId, onSelectGadget, reducedMoti
 
 export function ImmersiveWorldCanvas({
   gadgets,
-  selectedGadgetId,
+  selectedSolidaleId,
+  selectedOmaggioId,
   onSelectGadget,
   reducedMotion,
   isGadgetChapter,
   onUnavailable,
 }: {
   gadgets: readonly SolidarityProduct[]
-  selectedGadgetId: string
+  selectedSolidaleId: string
+  selectedOmaggioId: string
   onSelectGadget: (id: string) => void
   reducedMotion: boolean
+  /** True while #gadget or #omaggi is the active chapter (enables pointer events on the canvas). */
   isGadgetChapter: boolean
   onUnavailable: () => void
 }) {
@@ -827,7 +902,8 @@ export function ImmersiveWorldCanvas({
             <CanvasErrorBoundary onError={onUnavailable}>
               <ImmersiveWorld
                 gadgets={gadgets}
-                selectedGadgetId={selectedGadgetId}
+                selectedSolidaleId={selectedSolidaleId}
+                selectedOmaggioId={selectedOmaggioId}
                 onSelectGadget={onSelectGadget}
                 reducedMotion={reducedMotion}
               />

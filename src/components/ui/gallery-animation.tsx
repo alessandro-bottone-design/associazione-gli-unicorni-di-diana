@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin, X } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { AnimatePresence, m } from 'motion/react'
 import type { FeaturedProject } from '@/content'
 
@@ -141,6 +142,7 @@ export const ExpandableGallery: React.FC<ExpandableGalleryProps> = ({
       </div>
 
       {/* Expanded View Modal */}
+      {createPortal(
       <AnimatePresence>
         {selectedIndex !== null && activeItem && (
           <m.div
@@ -225,7 +227,9 @@ export const ExpandableGallery: React.FC<ExpandableGalleryProps> = ({
             )}
           </m.div>
         )}
-      </AnimatePresence>
+      </AnimatePresence>,
+      document.body,
+      )}
     </div>
   )
 }

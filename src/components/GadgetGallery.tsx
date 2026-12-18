@@ -6,16 +6,18 @@ export interface GadgetGalleryProps {
   gadgets?: readonly SolidarityProduct[]
   selectedId: string
   onSelect: (id: string) => void
+  note?: string
 }
 
 /** Editorial product selector panel paired side-by-side with GadgetStageCanvas. */
-export function GadgetGallery({ gadgets = solidarity, selectedId, onSelect }: GadgetGalleryProps) {
-  const items = gadgets.length > 0 ? gadgets : solidarity
+export function GadgetGallery({ gadgets = solidarity, selectedId, onSelect, note }: GadgetGalleryProps) {
+  const items = gadgets
   const active = items.find((item) => item.id === selectedId) ?? items[0]
+  if (!active) return null
 
   return (
     <div className="merch-panel">
-      <p className="merch-omaggi-note">Spilla, penna e bracciale sono omaggi gratuiti della Fondazione.</p>
+      {note && <p className="merch-omaggi-note">{note}</p>}
 
       <div
         className="merch-pills"

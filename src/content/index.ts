@@ -41,6 +41,7 @@ export const chapters = [
   { id: 'nuovi-eventi', label: 'Nuovi Eventi' },
   { id: 'eventi', label: 'Eventi' },
   { id: 'gadget', label: 'Gadget' },
+  { id: 'omaggi', label: 'Omaggi' },
   { id: 'contatti', label: 'Contatti' },
 ] as const
 
@@ -178,12 +179,6 @@ export const events = [
     url: 'https://www.facebook.com/GliUnicorniDiDIANA/posts/pfbid035hag3b5p1xhYSq4jVJ3TccZUY8Rn28PeWWj5fyRgAMMCxwmjuyViAAAr99TaeMj7l',
   },
 ]
-
-export const iban = {
-  code: 'IT57H0200803446000106388833',
-  beneficiary: 'GLI UNICORNI DI DIANA ODV',
-  proceedsNote: 'Per richiedere i gadget solidali o gratuiti contatta direttamente Rossella.',
-} as const
 
 export interface SolidarityProduct {
   id: string

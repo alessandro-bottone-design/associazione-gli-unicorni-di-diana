@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import {
   ArrowDown, ArrowDownRight, ArrowUpRight, Bone, Calendar,
@@ -13,11 +13,11 @@ import {
 import type { ArchiveEventItem, FeaturedProject, SolidarityProduct, UpcomingEvent } from './content'
 import { useCmsContent } from './content/useCmsContent'
 import type { StopId } from './worldflight'
-import SphereImageGrid from './components/ui/img-sphere'
-import ExpandableGallery from './components/ui/gallery-animation'
 import GadgetGallery from './components/GadgetGallery'
 import { rainbowBorder, rainbowGradient, rainbowPastelWash, rainbowSurface } from './rainbow'
 
+const SphereImageGrid = lazy(() => import('./components/ui/img-sphere'))
+const ExpandableGallery = lazy(() => import('./components/ui/gallery-animation'))
 const ImmersiveWorldCanvas = lazy(() => import('./worldflight/ImmersiveWorldCanvas'))
 
 const rainbowVars = {
@@ -202,7 +202,15 @@ function Projects({ projects }: { projects: readonly FeaturedProject[] }) {
         <div className="section-heading section-heading--centered">
           <h2 id="projects-title">I progetti in evidenza</h2>
         </div>
-        <ExpandableGallery projects={projects} className="projects-gallery" />
+        <Suspense
+          fallback={
+            <div className="projects-gallery" aria-hidden="true">
+              <div className="expandable-gallery-row" />
+            </div>
+          }
+        >
+          <ExpandableGallery projects={projects} className="projects-gallery" />
+        </Suspense>
       </div>
     </section>
   )
@@ -293,18 +301,22 @@ function Archive({ sphereItems }: { sphereItems: ArchiveEventItem[] }) {
             <h2 id="archive-title">Dove ci siamo incontrati</h2>
           </div>
           <div className="archive-sphere">
-            <SphereImageGrid
-              images={sphereItems}
-              containerSize={sphereSize}
-              sphereRadius={Math.round(sphereSize * 0.4)}
-              dragSensitivity={0.65}
-              momentumDecay={0.96}
-              maxRotationSpeed={6}
-              baseImageScale={0.17}
-              hoverScale={1.18}
-              autoRotate
-              autoRotateSpeed={0.2}
-            />
+            <Suspense
+              fallback={<div aria-hidden="true" style={{ width: sphereSize, height: sphereSize }} />}
+            >
+              <SphereImageGrid
+                images={sphereItems}
+                containerSize={sphereSize}
+                sphereRadius={Math.round(sphereSize * 0.4)}
+                dragSensitivity={0.65}
+                momentumDecay={0.96}
+                maxRotationSpeed={6}
+                baseImageScale={0.17}
+                hoverScale={1.18}
+                autoRotate
+                autoRotateSpeed={0.2}
+              />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -323,7 +335,7 @@ function Gadgets({
   onSelect: (id: string) => void
   webglUnavailable: boolean
 }) {
-  const activeItem = gadgets.find((g) => g.id === selectedId) ?? gadgets[0] ?? solidarity[0]
+  const activeItem = gadgets.find((g) => g.id === selectedId) ?? gadgets[0] ?? solidarity.find((g) => g.kind === 'solidale') ?? solidarity[0]
 
   return (
     <section id="gadget" className="chapter gadgets" aria-labelledby="gadgets-title" tabIndex={-1}>
@@ -344,6 +356,52 @@ function Gadgets({
               <h2 id="gadgets-title">I gadget della Fondazione</h2>
             </div>
             <GadgetGallery gadgets={gadgets} selectedId={selectedId} onSelect={onSelect} />
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function FreeGadgets({
+  gadgets,
+  selectedId,
+  onSelect,
+  webglUnavailable,
+}: {
+  gadgets: readonly SolidarityProduct[]
+  selectedId: string
+  onSelect: (id: string) => void
+  webglUnavailable: boolean
+}) {
+  const activeItem = gadgets.find((g) => g.id === selectedId) ?? gadgets[0]
+
+  return (
+    <section id="omaggi" className="chapter gadgets gadgets--free" aria-labelledby="omaggi-title" tabIndex={-1}>
+      <div className="shell chapter-shell">
+        <div className="gadgets-showcase">
+          <div className="gadgets-stage-col">
+            {webglUnavailable ? (
+              activeItem && (
+                <div className="gadget-stage-fallback glass-card">
+                  <img src={activeItem.src} alt={activeItem.alt} />
+                </div>
+              )
+            ) : (
+              <div className="gadget-open-stage-window" aria-hidden="true" />
+            )}
+          </div>
+
+          <div className="gadgets-info-col">
+            <div className="gadgets-header-inline">
+              <h2 id="omaggi-title">Gadget gratuiti</h2>
+            </div>
+            <GadgetGallery
+              gadgets={gadgets}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              note="Spilla, penna e bracciale sono omaggi della Fondazione: chiedili a Rossella."
+            />
           </div>
         </div>
       </div>
@@ -386,7 +444,33 @@ export default function App() {
   const [activeChapter, setActiveChapter] = useState<StopId>('inizio')
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const { projects, upcomingEvents, gadgets, sphereItems } = useCmsContent()
-  const [selectedGadgetId, setSelectedGadgetId] = useState<string>(solidarity[0].id)
+  const solidaleItems = useMemo(() => {
+    const list = gadgets.filter((g) => g.kind === 'solidale')
+    return list.length > 0 ? list : solidarity.filter((g) => g.kind === 'solidale')
+  }, [gadgets])
+  const omaggioItems = useMemo(() => {
+    const list = gadgets.filter((g) => g.kind === 'gratuito')
+    return list.length > 0 ? list : solidarity.filter((g) => g.kind === 'gratuito')
+  }, [gadgets])
+  const [pickedSolidaleId, setPickedSolidaleId] = useState<string>('')
+  const [pickedOmaggioId, setPickedOmaggioId] = useState<string>('')
+  // Keep selections valid if the CMS list changes
+  const selectedSolidaleId = solidaleItems.some((g) => g.id === pickedSolidaleId)
+    ? pickedSolidaleId
+    : solidaleItems[0]?.id ?? ''
+  const selectedOmaggioId = omaggioItems.some((g) => g.id === pickedOmaggioId)
+    ? pickedOmaggioId
+    : omaggioItems[0]?.id ?? ''
+  const allGadgets = useMemo(() => [...solidaleItems, ...omaggioItems], [solidaleItems, omaggioItems])
+  const onSelectGadget = useCallback(
+    (id: string) => {
+      const item = allGadgets.find((g) => g.id === id)
+      if (!item) return
+      if (item.kind === 'gratuito') setPickedOmaggioId(id)
+      else setPickedSolidaleId(id)
+    },
+    [allGadgets],
+  )
   const reducedMotion = useReducedMotion() ?? false
 
   const onUnavailable = useCallback(() => {
@@ -438,11 +522,12 @@ export default function App() {
           {!webglUnavailable && (
             <Suspense fallback={null}>
               <ImmersiveWorldCanvas
-                gadgets={gadgets}
-                selectedGadgetId={selectedGadgetId}
-                onSelectGadget={setSelectedGadgetId}
+                gadgets={allGadgets}
+                selectedSolidaleId={selectedSolidaleId}
+                selectedOmaggioId={selectedOmaggioId}
+                onSelectGadget={onSelectGadget}
                 reducedMotion={reducedMotion}
-                isGadgetChapter={activeChapter === 'gadget'}
+                isGadgetChapter={activeChapter === 'gadget' || activeChapter === 'omaggi'}
                 onUnavailable={onUnavailable}
               />
             </Suspense>
@@ -456,9 +541,15 @@ export default function App() {
             <UpcomingEventsSection events={upcomingEvents} />
             <Archive sphereItems={sphereItems} />
             <Gadgets
-              gadgets={gadgets}
-              selectedId={selectedGadgetId}
-              onSelect={setSelectedGadgetId}
+              gadgets={solidaleItems}
+              selectedId={selectedSolidaleId}
+              onSelect={onSelectGadget}
+              webglUnavailable={webglUnavailable}
+            />
+            <FreeGadgets
+              gadgets={omaggioItems}
+              selectedId={selectedOmaggioId}
+              onSelect={onSelectGadget}
               webglUnavailable={webglUnavailable}
             />
             <Contacts />

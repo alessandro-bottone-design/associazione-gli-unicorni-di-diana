@@ -310,9 +310,11 @@ svg {
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
-.site-nav a:hover {
-  background: var(--wash);
-  color: var(--ink);
+@media (hover: hover) {
+  .site-nav a:hover {
+    background: var(--wash);
+    color: var(--ink);
+  }
 }
 
 .site-nav a.is-active,
@@ -1268,19 +1270,21 @@ svg {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  z-index: 100;
+  padding: 72px 16px 16px;
 }
 
 .expandable-modal-card {
   position: relative;
   margin: auto;
+  max-height: calc(100dvh - 88px);
 }
 
 .expandable-modal-nav {
   position: fixed;
   top: 50%;
   translate: 0 -50%;
-  z-index: 55;
+  z-index: 110;
 }
 .expandable-modal-nav--prev {
   left: clamp(12px, 2.5vw, 28px);

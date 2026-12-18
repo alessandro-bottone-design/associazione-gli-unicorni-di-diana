@@ -135,6 +135,18 @@ export default function AdminPage() {
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [authError, setAuthError] = useState<string | null>(null)
+  const [authView, setAuthView] = useState<'login' | 'forgot'>('login')
+  const [resetBusy, setResetBusy] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
+  const [resetError, setResetError] = useState<string | null>(null)
+  const [recovering, setRecovering] = useState(
+    () => typeof window !== 'undefined' && /type=recovery/.test(window.location.hash),
+  )
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [recoveryBusy, setRecoveryBusy] = useState(false)
+  const [recoveryError, setRecoveryError] = useState<string | null>(null)
+  const [recoveryDone, setRecoveryDone] = useState(false)
 
   const [activeTab, setActiveTab] = useState<AdminTab>('upcoming')
   const [upcomingList, setUpcomingList] = useState<UpcomingRow[]>([])
@@ -171,7 +183,10 @@ export default function AdminPage() {
       setSession(data.session)
       setAuthLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecovering(true)
+      }
       setSession(nextSession)
     })
     return () => {
@@ -383,6 +398,48 @@ export default function AdminPage() {
     if (error) {
       setAuthError('Credenziali non valide. Controlla email e password.')
     }
+  }
+
+  async function handleResetRequest(e: FormEvent) {
+    e.preventDefault()
+    setResetError(null)
+    setResetBusy(true)
+    try {
+      await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo: `${window.location.origin}/admin`,
+      })
+      // Stesso messaggio sempre: non riveliamo se l'email esiste.
+      setResetSent(true)
+    } catch {
+      setResetError('Non riesco a inviare l\u2019email in questo momento. Controlla la connessione e riprova.')
+    } finally {
+      setResetBusy(false)
+    }
+  }
+
+  async function handleNewPassword(e: FormEvent) {
+    e.preventDefault()
+    setRecoveryError(null)
+    if (newPassword.length < 8) {
+      setRecoveryError('La password deve avere almeno 8 caratteri.')
+      return
+    }
+    if (newPassword !== confirmPassword) {
+      setRecoveryError('Le due password non sono uguali.')
+      return
+    }
+    setRecoveryBusy(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setRecoveryBusy(false)
+    if (error) {
+      setRecoveryError('Non sono riuscita a salvare la nuova password. Il link potrebbe essere scaduto: richiedine uno nuovo.')
+      return
+    }
+    setRecoveryDone(true)
+    setNewPassword('')
+    setConfirmPassword('')
+    window.history.replaceState(null, '', window.location.pathname)
+    window.setTimeout(() => setRecovering(false), 1800)
   }
 
   async function handleLogout() {
@@ -607,6 +664,126 @@ export default function AdminPage() {
     )
   }
 
+  if (recovering && session) {
+    return (
+      <div className="admin-page">
+        <div className="page-atmosphere" aria-hidden="true" />
+        <main className="shell admin-login-wrap">
+          <form className="admin-card admin-login-card" onSubmit={handleNewPassword}>
+            <div className="admin-login-brand">
+              <img src="/media/marchio.webp" width={64} height={80} alt={foundation} />
+              <h1>
+                Scegli una <em>nuova password.</em>
+              </h1>
+              <p>Scrivi la password nuova due volte. Usa almeno 8 caratteri.</p>
+            </div>
+
+            <div aria-live="polite">
+              {recoveryError && (
+                <p className="admin-alert admin-alert--error" role="alert">
+                  {recoveryError}
+                </p>
+              )}
+              {recoveryDone && (
+                <p className="admin-alert">Password cambiata! Ti porto nel pannello...</p>
+              )}
+            </div>
+
+            <label className="admin-field">
+              <span>Nuova password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+              />
+            </label>
+            <label className="admin-field">
+              <span>Ripeti la nuova password</span>
+              <input
+                type="password"
+                required
+                minLength={8}
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </label>
+
+            <button
+              type="submit"
+              className="button button-ink admin-login-submit"
+              disabled={recoveryBusy || recoveryDone}
+            >
+              <span>{recoveryBusy ? 'Salvo...' : 'Salva la nuova password'}</span>
+            </button>
+          </form>
+        </main>
+      </div>
+    )
+  }
+
+  if (!session && authView === 'forgot') {
+    return (
+      <div className="admin-page">
+        <div className="page-atmosphere" aria-hidden="true" />
+        <main className="shell admin-login-wrap">
+          <form className="admin-card admin-login-card" onSubmit={handleResetRequest}>
+            <div className="admin-login-brand">
+              <img src="/media/marchio.webp" width={64} height={80} alt={foundation} />
+              <h1>
+                Password <em>dimenticata?</em>
+              </h1>
+              <p>Scrivi la tua email: ti mandiamo un link per sceglierne una nuova.</p>
+            </div>
+
+            <div aria-live="polite">
+              {resetError && (
+                <p className="admin-alert admin-alert--error" role="alert">
+                  {resetError}
+                </p>
+              )}
+              {resetSent && (
+                <p className="admin-alert">
+                  Ti abbiamo mandato un&apos;email con il link per scegliere una nuova password.
+                </p>
+              )}
+            </div>
+
+            <label className="admin-field">
+              <span>La tua Email</span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+
+            <button type="submit" className="button button-ink admin-login-submit" disabled={resetBusy}>
+              <span>{resetBusy ? 'Invio in corso...' : 'Mandami il link'}</span>
+            </button>
+            <button
+              type="button"
+              className="text-link admin-back-link"
+              onClick={() => {
+                setAuthView('login')
+                setResetSent(false)
+                setResetError(null)
+              }}
+            >
+              <ArrowLeft size={16} />
+              <span>Torna al login</span>
+            </button>
+          </form>
+        </main>
+      </div>
+    )
+  }
+
   if (!session) {
     return (
       <div className="admin-page">
@@ -667,6 +844,16 @@ export default function AdminPage() {
 
             <button type="submit" className="button button-ink admin-login-submit">
               <span>Entra nel pannello di gestione</span>
+            </button>
+            <button
+              type="button"
+              className="text-link admin-back-link"
+              onClick={() => {
+                setAuthView('forgot')
+                setAuthError(null)
+              }}
+            >
+              <span>Password dimenticata?</span>
             </button>
           </form>
         </main>

@@ -6,10 +6,11 @@ export const flightStops = [
   { id: 'nuovi-eventi', at: 3.5, arrival: 3.8 },
   { id: 'eventi', at: 4.35, arrival: 4.95 },
   { id: 'gadget', at: 5.65, arrival: 5.95 },
-  { id: 'contatti', at: 6.5, arrival: 7.2 },
+  { id: 'omaggi', at: 6.5, arrival: 6.8 },
+  { id: 'contatti', at: 7.35, arrival: 8.05 },
 ] as const
 
-export const flightLength = 7.45
+export const flightLength = 8.3
 
 export type StopId = typeof flightStops[number]['id']
 

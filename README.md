@@ -1,6 +1,6 @@
 # Fondazione Gli Unicorni di Diana
 
-Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 8 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D della Fondazione e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
+Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 9 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D della Fondazione (4 solidali e 3 omaggi gratuiti in sezioni separate) e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
 
 ---
 
@@ -29,7 +29,7 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 - **Navbar flottante a pillola** (`.site-header` / `.header-inner`): centrata in alto con effetto vetro satinato, contiene sulla sinistra il solo pittogramma SVG (`/media/pittogramma.svg`) separato da un divisore sottile e sulla destra i link rapidi alle sezioni con stato attivo aggiornato via `IntersectionObserver`.
 - **Logo Hero responsive**: utilizza `<picture>` per servire `/media/logo-orizzontale.svg` su desktop (`min-width: 768px`) e `/media/logo-verticale.svg` su mobile (`max-width: 767px`).
 
-### Le 8 Sezioni della Landing
+### Le 9 Sezioni della Landing
 
 | # | Ancora | Sezione | Contenuto principale |
 | --- | --- | --- | --- |
@@ -39,8 +39,9 @@ Landing page immersiva per la sensibilizzazione alla donazione di sangue e midol
 | 4 | `#progetti` | **I progetti in evidenza** | Galleria espandibile (`ExpandableGallery`) alimentata dal CMS per i progetti nelle scuole e in ospedale. |
 | 5 | `#nuovi-eventi` | **Nuovi eventi** | Schede minimali (foto, badge categoria/data/luogo, titolo e sintesi) affiancate da una finestra 3D a sinistra. |
 | 6 | `#eventi` | **Dove ci siamo incontrati** | Sfera fotografica interattiva (`SphereImageGrid`) trascinabile, con apertura modale del racconto di ogni tappa. |
-| 7 | `#gadget` | **I gadget della Fondazione** | Stage 3D aperto sulla sinistra con tutti i 7 gadget visibili insieme e pannello descrittivo unificato sulla destra (`GadgetGallery`) con pulsante di chiamata diretta a Rossella. |
-| 8 | `#contatti` | **Contatti** | Finale monumentale del Cuore Alato 3D sopra una card essenziale con i soli contatti diretti: telefono (`tel:+393382974641`), Instagram e Facebook. |
+| 7 | `#gadget` | **I gadget della Fondazione** | Stage 3D con i 4 gadget solidali (t-shirt, felpa, cappello, libro) e pannello descrittivo (`GadgetGallery`). L'unico contatto è il pulsante *Chiama Rossella*. |
+| 8 | `#omaggi` | **Gadget gratuiti** | Spilla, penna e bracciale in 3D, con lo stesso layout di `#gadget` e il badge `Omaggio`. Anche qui si chiama solo Rossella. |
+| 9 | `#contatti` | **Contatti** | Finale monumentale del Cuore Alato 3D sopra una card essenziale con i soli contatti diretti: telefono (`tel:+393382974641`), Instagram e Facebook. |
 
 ### Scena 3D Scroll-Craft: *Living Rainbow Pointcloud*
 
@@ -48,25 +49,28 @@ Gestita da `src/worldflight/ImmersiveWorldCanvas.tsx` (caricata in lazy-loading 
 
 - **Zero unicorni 3D**: l'intera scenografia è costruita attorno al simbolo del **Cuore Alato** campionato da `/media/winged-heart-line.webp`, affiancato da stelle ambientali e due nastri arcobaleno tridimensionali.
 - **Prestazioni 60 fps e interazione cursore**: la pointcloud arcobaleno usa `BufferAttribute` con `DynamicDrawUsage` e interpolazione continua nel loop `useFrame`, reagendo al movimento del mouse (parallasse fluida e repulsione/increspatura morbida delle particelle).
-- **8 formazioni in morphing lungo lo scroll**:
+- **9 formazioni in morphing lungo lo scroll**:
   0. `#inizio`: due grandi Cuori Alati 3D ai lati del logo centrale.
   1. `#storia`: aura del Cuore Alato sulla destra attorno al ritratto di Diana.
   2. `#obiettivi`: doppio flusso arcobaleno ascendente sui margini destro e sinistro.
   3. `#progetti`: doppia costellazione alata che incornicia la galleria progetti.
   4. `#nuovi-eventi`: grande Cuore Alato scultoreo sul lato sinistro.
   5. `#eventi`: anello orbitale inclinato 3D attorno alla sfera fotografica.
-  6. `#gadget`: piedistallo luminoso e aureola 3D attorno ai modelli dei gadget.
-  7. `#contatti`: grande Cuore Alato monumentale centrato sopra la card finale.
-- **Accessibilità e fallback**: rispetta `prefers-reduced-motion` (disattivando il movimento continuo) e mostra automaticamente l'immagine WebP statica del gadget selezionato se WebGL non è disponibile.
+  6. `#gadget`: piedistallo luminoso e aureola 3D attorno ai gadget solidali.
+  7. `#omaggi`: Cuore Alato più piccolo e doppio anello attorno ai gadget gratuiti.
+  8. `#contatti`: grande Cuore Alato monumentale centrato sopra la card finale.
+- **Accessibilità e fallback**: rispetta `prefers-reduced-motion` (disattivando il movimento continuo) e mostra l'immagine WebP statica del gadget selezionato se WebGL non è disponibile.
 
-### I 7 Modelli 3D Unificati (`#gadget`)
+### I 7 Modelli 3D (`#gadget` e `#omaggi`)
 
-Tutti i 7 articoli sono mostrati insieme in un'unica vista unificata (senza schede di categoria separate):
+I gadget sono divisi in due sezioni, ciascuna con il proprio stage 3D (`GadgetGallery`):
 
-- **4 articoli solidali** (con contributo solidale indicato nel badge): `T-shirt`, `Felpa`, `Cappello`, `Libro`.
-- **3 omaggi gratuiti** (evidenziati dalla nota *"Spilla, penna e bracciale sono omaggi gratuiti della Fondazione."* e badge `Omaggio`): `Spilla`, `Penna`, `Bracciale`.
+- **`#gadget`, 4 articoli solidali** (contributo indicato nel badge): `T-shirt`, `Felpa`, `Cappello`, `Libro`.
+- **`#omaggi`, 3 omaggi gratuiti** (badge `Omaggio`, nota *"Spilla, penna e bracciale sono omaggi della Fondazione: chiedili a Rossella."*): `Spilla`, `Penna`, `Bracciale`.
 
-Nello stage 3D a sinistra il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri 6 ruotano dolcemente nei 6 slot orbitali circostanti (`DESKTOP_GADGET_HALO` / `MOBILE_GADGET_HALO`) e possono essere cliccati direttamente in 3D per portarli al centro.
+In ogni stage il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri ruotano dolcemente negli slot orbitali circostanti (`HALO_SLOTS`, varianti desktop e mobile) e possono essere cliccati in 3D per portarli al centro.
+
+**Contatti gadget**: per richiedere qualsiasi gadget c'è solo il pulsante *Chiama Rossella* (`tel:`). Non ci sono IBAN, bonifici o altri canali di pagamento sul sito.
 
 ---
 
@@ -80,44 +84,45 @@ Nello stage 3D a sinistra il modello selezionato è in primo piano (ruotabile tr
 ├── tsconfig.json                     # Configurazione TypeScript strict
 ├── vite.config.ts                    # Configurazione Vite 8 + Tailwind v4 + alias @/
 ├── vercel.json                       # Rewrite SPA (/admin), security headers e cache media
-├── .env.example                      # Template variabili d'ambiente Supabase
 │
 ├── src/
 │   ├── main.tsx                      # Router React (/ e /admin) + import font locali
-│   ├── App.tsx                       # Layout completo della landing (Header + 8 sezioni)
+│   ├── App.tsx                       # Layout completo della landing (Header + 9 sezioni)
 │   ├── styles.css                    # Design system, responsive breakpoints e stili CMS
 │   ├── rainbow.ts                    # Gradienti e variabili CSS della palette arcobaleno
 │   ├── admin/
 │   │   └── AdminPage.tsx             # Pannello CMS protetto per Rossella (/admin)
 │   ├── components/
-│   │   ├── GadgetGallery.tsx         # Pannello unificato dei 7 gadget (solidali + omaggi)
+│   │   ├── GadgetGallery.tsx         # Pannello gadget (usato da #gadget e #omaggi)
 │   │   └── ui/
 │   │       ├── dialog.tsx            # Wrapper accessibile Radix Dialog
 │   │       ├── gallery-animation.tsx # Galleria espandibile dei progetti con modale
 │   │       └── img-sphere.tsx        # Sfera 3D fotografica interattiva dell'archivio eventi
 │   ├── content/
-│   │   ├── index.ts                  # Tipi TypeScript, recapiti, loghi e fallback locali
+│   │   ├── index.ts                  # Tipi TypeScript, recapiti, loghi e fallback locali (nessun dato bancario)
 │   │   └── useCmsContent.ts          # Hook di lettura live da Supabase con fallback locale
 │   ├── lib/
 │   │   ├── supabase.ts               # Client Supabase (env vars + fallback pubblico)
 │   │   └── utils.ts                  # Utility classi CSS (clsx + tailwind-merge)
 │   └── worldflight/
-│       ├── ImmersiveWorldCanvas.tsx  # Scena 3D unificata (Pointcloud 8 atti + 7 gadget GLB)
+│       ├── ImmersiveWorldCanvas.tsx  # Scena 3D unificata (Pointcloud 9 atti + 7 gadget GLB)
 │       ├── draco.ts                  # Singleton DRACOLoader con decoder in /media/draco/
-│       ├── index.ts                  # Definizione delle 8 tappe (flightStops, StopId)
+│       ├── index.ts                  # Definizione delle 9 tappe (flightStops, StopId)
 │       └── rainbow.ts                # Campionamento colore arcobaleno per le particelle 3D
 │
 ├── public/
 │   ├── robots.txt                    # Direttive motori di ricerca
 │   ├── licenses/                     # Licenze OFL per Fraunces e Manrope
 │   └── media/
-│       ├── pittogramma.svg           # Pittogramma SVG nella navbar flottante
+│       ├── pittogramma.svg           # Pittogramma SVG: navbar flottante e favicon
 │       ├── logo-orizzontale.svg      # Logo SVG desktop (Hero >= 768px)
 │       ├── logo-verticale.svg        # Logo SVG mobile (Hero < 768px)
 │       ├── marchio.webp              # Marchio raster usato in /admin
 │       ├── ritratto-diana.webp       # Ritratto di Diana (#storia)
 │       ├── winged-heart-line.webp    # Maschera sorgente per le particelle del Cuore Alato
-│       ├── og-cover.jpg              # Cover Open Graph per anteprime social
+│       ├── og-cover.jpg              # Cover Open Graph (logo + cuori alati)
+│       ├── favicon-32.png            # Favicon PNG 32x32 (fallback)
+│       ├── apple-touch-icon.png      # Icona per iOS / home screen
 │       ├── silhouette.webp           # Asset grafico ausiliario
 │       ├── gadget/                   # 7 modelli .glb (Draco) + 7 anteprime .webp
 │       ├── archivio/                 # Foto eventi/progetti (.webp, -thumb.webp) + guida-midollo.pdf
@@ -129,8 +134,7 @@ Nello stage 3D a sinistra il modello selezionato è in primo piano (ruotabile tr
     ├── immagini-riferimento/         # Materiale grafico di riferimento (Diana.png, Merch.png, ...)
     └── archivio-v1/
         ├── code/                     # File sorgente della v1 sostituiti dal motore unificato
-        ├── media/                    # Asset 3D unicorno della v1 non più utilizzati
-        └── docs/                     # Vecchi documenti Markdown unificati in questo README
+        └── media/                    # Asset 3D unicorno della v1 non più utilizzati
 ```
 
 ---
@@ -141,13 +145,27 @@ Nello stage 3D a sinistra il modello selezionato è in primo piano (ruotabile tr
 
 - Il pannello è raggiungibile direttamente all'indirizzo **`/admin`** (ad esempio `https://<tuo-dominio>/admin`).
 - Il link pubblico al pannello è stato rimosso dal footer per mantenere la sezione `#contatti` minimale; Rossella può salvare `/admin` nei preferiti del browser.
-- L'accesso è protetto tramite **Supabase Auth** (`signInWithPassword` con email e password). Le modifiche in scrittura sulle tabelle e sullo storage sono consentite solo agli utenti autenticati secondo le policy RLS di Supabase.
+- L'accesso è protetto tramite **Supabase Auth** (`signInWithPassword` con email e password, più il recupero password descritto sotto). Le modifiche in scrittura sulle tabelle e sullo storage sono consentite solo agli utenti autenticati secondo le policy RLS di Supabase.
+
+### Password dimenticata?
+
+Nella schermata di login c'è il link **Password dimenticata?**:
+
+1. Rossella inserisce l'email e riceve un messaggio (la risposta è sempre la stessa, anche se l'email non esiste).
+2. Il link nell'email riporta a `/admin` (`redirectTo: ${window.location.origin}/admin`) con `type=recovery` nell'URL, e il pannello mostra il form per scegliere la nuova password (minimo 8 caratteri, da ripetere due volte).
+3. A salvataggio avvenuto può entrare con la nuova password.
+
+**Configurazione richiesta nella dashboard Supabase** (una tantum):
+
+- **Authentication > URL Configuration > Redirect URLs**: aggiungere `https://<dominio>/admin` e `http://localhost:5173/admin`. Senza, il link di recupero viene rifiutato.
+- **Authentication > Emails > Reset Password**: sostituire il template in inglese con una versione italiana, mantenendo il segnaposto `{{ .ConfirmationURL }}`.
+- **SMTP personalizzato** (consigliato): l'SMTP predefinito di Supabase ha limiti molto bassi sul numero di email e può non consegnare. Configurarne uno proprio in **Authentication > SMTP Settings**.
 
 ### Le 4 Schede del Pannello
 
 1. **Nuovi Eventi (`upcoming_events`)**: permette di creare, ordinare (`sort_order`), mostrare/nascondere (`is_visible`), modificare o eliminare gli appuntamenti mostrati nella sezione `#nuovi-eventi`.
 2. **Progetti in Evidenza (`projects`)**: gestisce le schede della galleria espandibile `#progetti` (titolo, badge, luogo, sintesi, dettaglio, foto e link).
-3. **Gadget Solidali e Gratuiti (`gadgets`)**: consente di aggiornare i testi, i prezzi/contributi, la tipologia (`solidale` o `gratuito`), i badge (`Omaggio`), l'ordine e la visibilità dei gadget in `#gadget`.
+3. **Gadget Solidali e Gratuiti (`gadgets`)**: consente di aggiornare i testi, i prezzi/contributi, la tipologia (`solidale` o `gratuito`), i badge (`Omaggio`), l'ordine e la visibilità dei gadget in `#gadget` (solidali) e `#omaggi` (gratuiti).
 4. **Archivio Sfera Eventi (`archive_events`)**: gestisce le foto e i racconti delle tappe passate mostrati nella sfera 3D `#eventi`.
 
 ### Caricamento e Compressione Automatica delle Foto
@@ -166,7 +184,7 @@ Il progetto utilizza 4 tabelle nello schema `public` (lette in sola lettura pubb
 | --- | --- | --- |
 | `projects` | `#progetti` | `id`, `title`, `badge`, `place`, `summary`, `detail`, `image_src`, `cta_label`, `cta_url`, `sort_order`, `is_visible` |
 | `upcoming_events` | `#nuovi-eventi` | `id`, `title`, `category`, `place`, `date_label`, `date_iso`, `summary`, `detail`, `image_src`, `cta_label`, `cta_url`, `sort_order`, `is_visible` |
-| `gadgets` | `#gadget` | `id`, `label`, `item`, `kind` (`solidale` \| `gratuito`), `icon`, `category`, `price`, `badge`, `glb`, `src`, `alt`, `description`, `availability_note`, `sort_order`, `is_visible` |
+| `gadgets` | `#gadget`, `#omaggi` | `id`, `label`, `item`, `kind` (`solidale` \| `gratuito`), `icon`, `category`, `price`, `badge`, `glb`, `src`, `alt`, `description`, `availability_note`, `sort_order`, `is_visible` |
 | `archive_events` | `#eventi` | `id`, `title`, `category`, `place`, `date_label`, `date_iso`, `summary`, `description`, `source_label`, `url`, `src`, `full_src`, `alt`, `is_placeholder`, `sort_order`, `is_visible` |
 
 ### Fallback Locale Automatico
@@ -181,7 +199,7 @@ L'hook `useCmsContent()` (`src/content/useCmsContent.ts`) inizializza lo stato c
 
 I tre loghi vettoriali attivi risiedono in `public/media/`:
 
-- `public/media/pittogramma.svg` — usato nella navbar flottante (`SiteHeader` in `src/App.tsx`).
+- `public/media/pittogramma.svg` — usato nella navbar flottante (`SiteHeader` in `src/App.tsx`) e come favicon in `index.html`.
 - `public/media/logo-orizzontale.svg` — usato nell'Hero su desktop (`min-width: 768px`).
 - `public/media/logo-verticale.svg` — usato nell'Hero su mobile (`max-width: 767px`).
 
@@ -214,6 +232,9 @@ I sorgenti originali `.fbx` sono archiviati in `originali/modelli-fbx/`. Per agg
 È richiesto **Node.js 24** (`engines.node: "24.x"` in `package.json`).
 
 ```sh
+# 0. Una tantum: il repo sta su un disco esterno exFAT che altera i permessi dei file
+git config core.fileMode false
+
 # 1. Installa le dipendenze con lockfile esatto
 npm ci
 
@@ -232,14 +253,16 @@ npm run preview
 
 ### Variabili d'Ambiente
 
-Copia `.env.example` in `.env.local` per sovrascrivere il progetto Supabase in sviluppo locale:
+Il file `.env.example` non è nel repository (`.env*` è in `.gitignore`). Per sovrascrivere il progetto Supabase in sviluppo locale crea a mano `.env.local`:
 
 ```env
 VITE_SUPABASE_URL=https://znysaibhcbwteapsiaot.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=<chiave-pubblica-supabase>
+# Opzionale: dominio pubblico, usato da vite.config.ts per canonical, og:url e sitemap
+VITE_SITE_URL=https://<tuo-dominio>
 ```
 
-Su Vercel, imposta le stesse due variabili (`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`) nelle **Environment Variables** del progetto per gli ambienti *Production* e *Preview*. `src/lib/supabase.ts` supporta sia `VITE_SUPABASE_PUBLISHABLE_KEY` sia la legacy `VITE_SUPABASE_ANON_KEY`, con fallback integrato verso il progetto Supabase di produzione.
+Su Vercel imposta le stesse variabili nelle **Environment Variables** del progetto (*Production* e *Preview*). `src/lib/supabase.ts` supporta sia `VITE_SUPABASE_PUBLISHABLE_KEY` sia la legacy `VITE_SUPABASE_ANON_KEY`, con fallback integrato verso il progetto Supabase di produzione. Se `VITE_SITE_URL` manca, `vite.config.ts` usa `VERCEL_PROJECT_PRODUCTION_URL` (fornita da Vercel); se manca anche questa, canonical/og:url/sitemap non vengono valorizzati.
 
 ### Collaudo Rapido Pre-Rilascio
 
@@ -247,10 +270,10 @@ Prima di promuovere una release in produzione:
 
 1. Esegui `npm run check && npm run build` e conferma uscita con codice `0`.
 2. Apri `npm run preview` e verifica:
-   - **Desktop (`>= 1024px`)**: navbar flottante centrata con solo pittogramma, logo orizzontale in Hero, transizione fluida delle 8 formazioni 3D allo scroll, interazione drag sui 7 gadget 3D unificati, sfera eventi cliccabile.
+   - **Desktop (`>= 1024px`)**: navbar flottante centrata con solo pittogramma, logo orizzontale in Hero, transizione fluida delle 9 formazioni 3D allo scroll, interazione drag sui gadget 3D di `#gadget` e `#omaggi`, sfera eventi cliccabile.
    - **Mobile (`~390px`)**: logo verticale in Hero, nessuna barra di scorrimento orizzontale indesiderata, pulsanti di chiamata diretta (`tel:+393382974641`) funzionanti.
-   - **Sezione Contatti (`#contatti`)**: presenza dei soli 3 pulsanti (Telefono, Instagram, Facebook).
-   - **Pannello `/admin`**: caricamento corretto della rotta SPA, login, visualizzazione delle 4 schede e salvataggio su Supabase.
+   - **Sezione Contatti (`#contatti`)**: presenza dei soli 3 pulsanti (Telefono, Instagram, Facebook). Nessun riferimento a IBAN o bonifici in tutto il sito.
+   - **Pannello `/admin`**: caricamento corretto della rotta SPA, login, flusso *Password dimenticata?*, visualizzazione delle 4 schede e salvataggio su Supabase.
 
 ### Deploy su Vercel e Rollback
 

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import { supabase } from '@/lib/supabase'
 import {
   baseSphereEvents,
   expandToSphereItems,
@@ -31,6 +30,7 @@ export function useCmsContent(): CmsContentState {
 
   const refresh = useCallback(async () => {
     try {
+      const { supabase } = await import('@/lib/supabase')
       const [projRes, upRes, gadRes, archRes] = await Promise.all([
         supabase
           .from('projects')
