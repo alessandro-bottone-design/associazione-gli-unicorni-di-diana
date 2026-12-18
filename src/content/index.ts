@@ -4,9 +4,13 @@ export const dianaPortrait = { src: '/media/ritratto-diana.webp', width: 916, he
 
 export const brandLogo = { src: '/media/marchio.webp', width: 653, height: 822 } as const
 
+export const brandLogos = {
+  pictogram: '/media/pittogramma.svg',
+  horizontal: '/media/logo-orizzontale.svg',
+  vertical: '/media/logo-verticale.svg',
+} as const
+
 export const illustrations = {
-  unicornHead: '/media/unicorn-line.webp',
-  flyingUnicorn: '/media/unicorn-full-line.webp',
   wingedHeart: '/media/winged-heart-line.webp',
 } as const
 
@@ -27,7 +31,7 @@ export function whatsapp(message: string) {
   return `https://wa.me/${contacts.telephone.slice(1)}?text=${encodeURIComponent(message)}`
 }
 
-export const schoolContact = whatsapp('Ciao Rossella, vorrei proporre un incontro sulla donazione di sangue e midollo osseo nella mia scuola.')
+export const schoolContact = 'tel:+393382974641'
 
 export const chapters = [
   { id: 'inizio', label: 'Inizio' },
@@ -65,8 +69,8 @@ export const featuredProjects: readonly FeaturedProject[] = [
     title: 'Progetto Scuole — Donare è amare',
     badge: 'Scuole e sensibilizzazione',
     place: 'Istituti e Licei · Napoli e Campania',
-    summary: 'Incontriamo studentesse e studenti nelle scuole per raccontare la storia di Diana e avvicinare i giovani dai 18 anni alla cultura del dono di sangue e midollo osseo.',
-    detail: 'Durante gli incontri portiamo testimonianze dirette di donatori, volontari e medici, rispondendo alle domande dei ragazzi su come iscriversi al Registro Italiano Donatori di Midollo Osseo (IBMDR) e come iniziare a donare il sangue.',
+    summary: 'Incontriamo gli studenti nelle scuole per avvicinare i giovani alla donazione di sangue e midollo osseo.',
+    detail: 'Portiamo testimonianze di donatori, volontari e medici per spiegare come iscriversi al Registro IBMDR e iniziare a donare.',
     imageSrc: '/media/archivio/donare-insieme.webp',
     ctaLabel: 'Portaci nella tua scuola',
     ctaUrl: schoolContact,
@@ -76,20 +80,20 @@ export const featuredProjects: readonly FeaturedProject[] = [
     title: 'Viaggio a Disneyland Paris',
     badge: 'Dona un ricordo felice',
     place: 'Ospedale Santobono Pausilipon · Parigi',
-    summary: 'Un progetto speciale per regalare ai bambini in cura nei reparti di oncologia pediatrica dell’Ospedale Santobono Pausilipon e alle loro famiglie un viaggio indimenticabile a Disneyland Paris.',
-    detail: 'Con il progetto «Dona un ricordo felice», le raccolte solidali e il sostegno della comunità si trasformano in giorni di meraviglia, spensieratezza e sorrisi per i piccoli pazienti e i loro genitori.',
-    imageSrc: '/media/archivio/pasqua-solidale.webp',
+    summary: 'Regaliamo ai bambini in cura all’Ospedale Santobono Pausilipon e alle loro famiglie un viaggio a Disneyland Paris.',
+    detail: 'Con «Dona un ricordo felice» trasformiamo il sostegno della comunità in giorni di meraviglia e spensieratezza per i piccoli pazienti.',
+    imageSrc: '/media/archivio/progetto-disneyland.webp',
     ctaLabel: 'Sostieni il viaggio con Rossella',
-    ctaUrl: whatsapp('Ciao Rossella, vorrei informazioni per sostenere il progetto Viaggio a Disneyland Paris.'),
+    ctaUrl: 'tel:+393382974641',
   },
   {
     id: 'cucina-delle-mamme',
     title: 'La cucina delle mamme',
     badge: 'Solidarietà in reparto',
     place: 'Ospedale Pausilipon · Napoli',
-    summary: 'Una cucina attrezzata e accogliente donata all’Ospedale Pausilipon per le mamme e le famiglie dei bambini ricoverati.',
-    detail: 'Uno spazio pensato per far sentire a casa chi affronta lunghi periodi in ospedale accanto ai propri figli, realizzato grazie alla generosità di tutte le persone che sostengono Gli Unicorni di Diana.',
-    imageSrc: '/media/archivio/donazione-sangue.webp',
+    summary: 'Una cucina attrezzata e accogliente donata all’Ospedale Pausilipon per le famiglie dei bambini ricoverati.',
+    detail: 'Uno spazio pensato per far sentire a casa chi affronta lunghi periodi in ospedale accanto ai propri figli.',
+    imageSrc: '/media/archivio/progetto-cucina.webp',
     ctaLabel: 'Guarda il racconto su Facebook',
     ctaUrl: 'https://www.facebook.com/GliUnicorniDiDIANA/posts/pfbid035hag3b5p1xhYSq4jVJ3TccZUY8Rn28PeWWj5fyRgAMMCxwmjuyViAAAr99TaeMj7l',
   },
@@ -119,11 +123,11 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     place: 'Napoli e provincia',
     dateLabel: 'Prossimi appuntamenti 2026/2027',
     dateIso: '2026-11-30',
-    summary: 'Continua il calendario di incontri con gli studenti delle scuole superiori per parlare insieme di donazione di sangue e midollo osseo.',
-    detail: 'Vuoi invitare Gli Unicorni di Diana nel tuo istituto o conoscere la data del prossimo incontro aperto al pubblico? Scrivi direttamente a Rossella su WhatsApp.',
+    summary: 'Nuove tappe nelle scuole superiori per parlare insieme di donazione di sangue e midollo osseo.',
+    detail: '',
     imageSrc: '/media/archivio/donare-insieme.webp',
-    ctaLabel: 'Chiedi le date a Rossella',
-    ctaUrl: whatsapp('Ciao Rossella, vorrei conoscere le date dei prossimi eventi degli Unicorni di Diana.'),
+    ctaLabel: 'Chiama Rossella',
+    ctaUrl: 'tel:+393382974641',
   },
   {
     id: 'campagna-natale-solidale',
@@ -132,11 +136,11 @@ export const upcomingEvents: readonly UpcomingEvent[] = [
     place: 'Napoli · Ospedale Santobono Pausilipon',
     dateLabel: 'Campagna attiva',
     dateIso: '2026-12-15',
-    summary: 'Iniziative e incontri solidali a sostegno del progetto «Dona un ricordo felice — Un viaggio a Disneyland Paris» per i bambini dell’oncologia pediatrica.',
-    detail: 'Contatta Rossella per partecipare ai banchetti solidali o prenotare i prodotti delle campagne stagionali a sostegno dei progetti in reparto.',
+    summary: 'Iniziative solidali a sostegno del viaggio a Disneyland Paris per i bambini dell’oncologia pediatrica.',
+    detail: '',
     imageSrc: '/media/archivio/natale-solidale.webp',
-    ctaLabel: 'Partecipa con Rossella',
-    ctaUrl: whatsapp('Ciao Rossella, vorrei partecipare alle nuove iniziative solidali degli Unicorni di Diana.'),
+    ctaLabel: 'Chiama Rossella',
+    ctaUrl: 'tel:+393382974641',
   },
 ]
 
@@ -210,8 +214,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     glb: '/media/gadget/t-shirt.glb',
     src: '/media/gadget/t-shirt.webp',
     alt: 'T-shirt bianche ufficiali Gli Unicorni di Diana con logo sul petto e variante «grazie a me oggi un bimbo sorriderà»',
-    description: 'T-shirt bianca in due grafiche ufficiali (ruota il modello 3D per vedere entrambi i lati): stampa «grazie a me oggi un bimbo sorriderà · FALLO ANCHE TU!» e logo classico degli Unicorni di Diana.',
-    availabilityNote: 'Contatta direttamente Rossella per taglie disponibili, variante preferita e modalità di consegna.',
+    description: 'T-shirt bianca ufficiale in due grafiche a sostegno dei progetti della Fondazione.',
+    availabilityNote: '',
   },
   {
     id: 'felpe',
@@ -224,8 +228,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     glb: '/media/gadget/felpa.glb',
     src: '/media/gadget/felpa.webp',
     alt: 'Felpa bianca girocollo ufficiale Associazione Gli Unicorni di Diana con il marchio sul petto',
-    description: 'Felpa bianca girocollo con il simbolo ufficiale Associazione Gli Unicorni di Diana, pensata per accompagnare incontri, iniziative e giornate dedicate alla cultura del dono.',
-    availabilityNote: 'Contatta direttamente Rossella per taglie disponibili e modalità di consegna.',
+    description: 'Felpa bianca girocollo con il simbolo ufficiale degli Unicorni di Diana.',
+    availabilityNote: '',
   },
   {
     id: 'cappello',
@@ -238,8 +242,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     glb: '/media/gadget/cappello.glb',
     src: '/media/gadget/cappello.webp',
     alt: 'Cappello bianco ufficiale Associazione Gli Unicorni di Diana con il marchio sul davanti',
-    description: 'Cappello bianco con il logo ufficiale dell’Associazione Gli Unicorni di Diana: un gesto semplice per portare con te il ricordo di Diana e sostenere i progetti solidali.',
-    availabilityNote: 'Contatta direttamente Rossella per disponibilità e modalità di ritiro.',
+    description: 'Cappello bianco con il logo ufficiale della Fondazione per sostenere i progetti solidali.',
+    availabilityNote: '',
   },
   {
     id: 'libro',
@@ -252,8 +256,8 @@ export const solidarity: readonly SolidarityProduct[] = [
     glb: '/media/gadget/libro.glb',
     src: '/media/gadget/libro.webp',
     alt: 'Copertina del libro «Sulle mie spalle, dentro il mio cuore — Rinascere lungo il Cammino per Santiago» di Michele Bisceglia',
-    description: '«Sulle mie spalle, dentro il mio cuore — Rinascere lungo il Cammino per Santiago» di Michele Bisceglia (Franco Di Mauro Editore): il ricavato sostiene direttamente i progetti dell’associazione.',
-    availabilityNote: 'Contatta direttamente Rossella per disponibilità delle copie e come riceverlo.',
+    description: 'Libro di Michele Bisceglia il cui ricavato sostiene direttamente i progetti della Fondazione.',
+    availabilityNote: '',
   },
   {
     id: 'spilla',
@@ -262,13 +266,13 @@ export const solidarity: readonly SolidarityProduct[] = [
     kind: 'gratuito',
     icon: 'pin',
     category: 'Gadget gratuito',
-    price: 'Gratuito',
-    badge: 'Omaggio gratuito',
+    price: 'Omaggio',
+    badge: 'Omaggio',
     glb: '/media/gadget/spilla.glb',
     src: '/media/gadget/spilla.webp',
     alt: 'Spilla rotonda ufficiale con il logo Gli Unicorni di Diana',
-    description: 'La spilletta ufficiale degli Unicorni di Diana: un piccolo simbolo gratuito da appuntare su zaino o giacca per diffondere ogni giorno il messaggio della donazione.',
-    availabilityNote: 'Gadget gratuito: contatta direttamente Rossella per riceverla durante gli incontri o concordare il ritiro.',
+    description: 'Spilletta ufficiale in omaggio da appuntare su zaino o giacca per diffondere la cultura del dono.',
+    availabilityNote: '',
   },
   {
     id: 'penna',
@@ -277,13 +281,13 @@ export const solidarity: readonly SolidarityProduct[] = [
     kind: 'gratuito',
     icon: 'pen',
     category: 'Gadget gratuito',
-    price: 'Gratuito',
-    badge: 'Omaggio gratuito',
+    price: 'Omaggio',
+    badge: 'Omaggio',
     glb: '/media/gadget/penna.glb',
     src: '/media/gadget/penna.webp',
     alt: 'Penna ufficiale Gli Unicorni di Diana bianca e viola con marchio sul fusto',
-    description: 'La penna degli Unicorni di Diana distribuita gratuitamente agli studenti e ai partecipanti durante gli incontri nelle scuole e le giornate informative.',
-    availabilityNote: 'Gadget gratuito: contatta direttamente Rossella per richiederla.',
+    description: 'Penna ufficiale distribuita in omaggio durante gli incontri nelle scuole e le giornate informative.',
+    availabilityNote: '',
   },
   {
     id: 'bracciale',
@@ -292,13 +296,13 @@ export const solidarity: readonly SolidarityProduct[] = [
     kind: 'gratuito',
     icon: 'bracelet',
     category: 'Gadget gratuito',
-    price: 'Gratuito',
-    badge: 'Omaggio gratuito',
+    price: 'Omaggio',
+    badge: 'Omaggio',
     glb: '/media/gadget/bracciale.glb',
     src: '/media/gadget/bracciale.webp',
     alt: 'Bracciale ufficiale Gli Unicorni di Diana nei colori pastello arcobaleno e viola (modello 3D segnaposto)',
-    description: 'Il braccialetto gratuito degli Unicorni di Diana da portare sempre al polso come segno di vicinanza e memoria. (Modello 3D segnaposto).',
-    availabilityNote: 'Gadget gratuito: contatta direttamente Rossella per richiederlo.',
+    description: 'Braccialetto ufficiale in omaggio da portare al polso come segno di vicinanza e memoria.',
+    availabilityNote: '',
   },
 ]
 

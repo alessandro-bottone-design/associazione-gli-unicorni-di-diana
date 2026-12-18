@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import {
   ArrowLeft, Calendar, Check, Eye, EyeOff, FolderHeart,
@@ -146,6 +146,7 @@ export default function AdminPage() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
   const [uploadingId, setUploadingId] = useState<string | null>(null)
+  const notifyTimerRef = useRef<number | null>(null)
 
   useEffect(() => {
     const rootStyle = document.documentElement.style
@@ -156,20 +157,37 @@ export default function AdminPage() {
   }, [])
 
   useEffect(() => {
+    return () => {
+      if (notifyTimerRef.current !== null) {
+        window.clearTimeout(notifyTimerRef.current)
+      }
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
     supabase.auth.getSession().then(({ data }) => {
+      if (!active) return
       setSession(data.session)
       setAuthLoading(false)
     })
     const { data: sub } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       setSession(nextSession)
     })
-    return () => sub.subscription.unsubscribe()
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   const notify = (msg: string) => {
+    if (notifyTimerRef.current !== null) {
+      window.clearTimeout(notifyTimerRef.current)
+    }
     setErrorMessage(null)
     setStatusMessage(msg)
-    window.setTimeout(() => {
+    notifyTimerRef.current = window.setTimeout(() => {
+      notifyTimerRef.current = null
       setStatusMessage((prev) => (prev === msg ? null : prev))
     }, 3600)
   }
@@ -430,7 +448,11 @@ export default function AdminPage() {
 
   async function deleteUpcoming(id: string, title: string) {
     if (!window.confirm(`Vuoi davvero eliminare l'evento «${title}»?`)) return
-    await supabase.from('upcoming_events').delete().eq('id', id)
+    const { error } = await supabase.from('upcoming_events').delete().eq('id', id)
+    if (error) {
+      setErrorMessage(error.message)
+      return
+    }
     setUpcomingList((prev) => prev.filter((item) => item.id !== id))
     notify(`Evento «${title}» eliminato.`)
   }
@@ -467,7 +489,11 @@ export default function AdminPage() {
 
   async function deleteProject(id: string, title: string) {
     if (!window.confirm(`Vuoi davvero eliminare il progetto «${title}»?`)) return
-    await supabase.from('projects').delete().eq('id', id)
+    const { error } = await supabase.from('projects').delete().eq('id', id)
+    if (error) {
+      setErrorMessage(error.message)
+      return
+    }
     setProjectsList((prev) => prev.filter((item) => item.id !== id))
     notify(`Progetto «${title}» eliminato.`)
   }
@@ -509,7 +535,11 @@ export default function AdminPage() {
 
   async function deleteGadget(id: string, label: string) {
     if (!window.confirm(`Vuoi davvero eliminare il gadget «${label}»?`)) return
-    await supabase.from('gadgets').delete().eq('id', id)
+    const { error } = await supabase.from('gadgets').delete().eq('id', id)
+    if (error) {
+      setErrorMessage(error.message)
+      return
+    }
     setGadgetsList((prev) => prev.filter((item) => item.id !== id))
     notify(`Gadget «${label}» eliminato.`)
   }
@@ -555,7 +585,11 @@ export default function AdminPage() {
 
   async function deleteArchiveEvent(id: string, title: string) {
     if (!window.confirm(`Vuoi davvero eliminare «${title}» dalla sfera degli eventi?`)) return
-    await supabase.from('archive_events').delete().eq('id', id)
+    const { error } = await supabase.from('archive_events').delete().eq('id', id)
+    if (error) {
+      setErrorMessage(error.message)
+      return
+    }
     setArchiveList((prev) => prev.filter((item) => item.id !== id))
     notify(`Voce «${title}» rimossa dalla sfera.`)
   }
@@ -747,6 +781,7 @@ export default function AdminPage() {
                             hidden
                             onChange={async (e: ChangeEvent<HTMLInputElement>) => {
                               const file = e.target.files?.[0]
+                              e.target.value = ''
                               if (!file) return
                               const url = await uploadPhoto(file, 'upcoming', row.id)
                               if (url) {
@@ -936,6 +971,7 @@ export default function AdminPage() {
                             hidden
                             onChange={async (e: ChangeEvent<HTMLInputElement>) => {
                               const file = e.target.files?.[0]
+                              e.target.value = ''
                               if (!file) return
                               const url = await uploadPhoto(file, 'projects', row.id)
                               if (url) {
@@ -1116,6 +1152,7 @@ export default function AdminPage() {
                             hidden
                             onChange={async (e: ChangeEvent<HTMLInputElement>) => {
                               const file = e.target.files?.[0]
+                              e.target.value = ''
                               if (!file) return
                               const url = await uploadPhoto(file, 'gadgets', row.id)
                               if (url) {
@@ -1303,6 +1340,7 @@ export default function AdminPage() {
                             hidden
                             onChange={async (e: ChangeEvent<HTMLInputElement>) => {
                               const file = e.target.files?.[0]
+                              e.target.value = ''
                               if (!file) return
                               const url = await uploadPhoto(file, 'archive', row.id)
                               if (url) {

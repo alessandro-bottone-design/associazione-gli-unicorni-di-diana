@@ -109,18 +109,6 @@ const SphereImageGrid: React.FC<SphereImageGridProps> = ({
   isHoveredRef.current = hoveredIndex !== null
   isModalOpenRef.current = selectedImage !== null
 
-  // The sphere repeats the same events to fill its bubbles, so the keyboard
-  // fallback lists each event once.
-  const uniqueImages = useMemo(() => {
-    const seen = new Set<string>()
-    return images.filter((image) => {
-      const key = image.title ?? image.alt ?? image.id
-      if (seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
-  }, [images])
-
   const clampRotationSpeed = useCallback(
     (speed: number) => Math.max(-maxRotationSpeed, Math.min(maxRotationSpeed, speed)),
     [maxRotationSpeed],
@@ -341,7 +329,7 @@ const SphereImageGrid: React.FC<SphereImageGridProps> = ({
 
     animationFrame.current = requestAnimationFrame(animate)
     return () => {
-      if (animationFrame.current) cancelAnimationFrame(animationFrame.current)
+      if (animationFrame.current !== null) cancelAnimationFrame(animationFrame.current)
     }
   }, [autoRotate, autoRotateSpeed, clampRotationSpeed, momentumDecay, reducedMotion])
 
@@ -411,30 +399,6 @@ const SphereImageGrid: React.FC<SphereImageGridProps> = ({
           })}
         </div>
       </div>
-
-      <details className="archive-index">
-        <summary>Elenco degli eventi ({uniqueImages.length})</summary>
-        <ul>
-          {uniqueImages.map((image) => {
-            const meta = [image.category, image.date ?? image.place].filter(Boolean).join(' · ')
-            return (
-              <li key={image.id}>
-                <button type="button" onClick={() => setSelectedImage(image)}>
-                  <span className="archive-index-title">{image.title ?? image.alt}</span>
-                  {(meta || image.isPlaceholder) && (
-                    <span className="archive-index-meta">
-                      {meta}
-                      {image.isPlaceholder && (
-                        <span className="archive-index-badge">Foto in arrivo</span>
-                      )}
-                    </span>
-                  )}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </details>
 
       <Dialog open={selectedImage !== null} onOpenChange={(open) => { if (!open) setSelectedImage(null) }}>
         <DialogContent variant="card" className="modal-card sphere-dialog">

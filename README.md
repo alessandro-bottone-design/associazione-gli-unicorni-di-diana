@@ -1,56 +1,265 @@
 # Fondazione Gli Unicorni di Diana
 
-Landing per la sensibilizzazione alla donazione di sangue e midollo osseo. Il viaggio parte dal ritratto di Diana e attraversa la storia della Fondazione, le informazioni per donare, gli eventi e gli articoli solidali. Si chiude con i contatti della Fondazione.
+Landing page immersiva per la sensibilizzazione alla donazione di sangue e midollo osseo, nata nel ricordo di Diana. Il progetto unisce una narrazione editoriale essenziale in 8 sezioni, una scena 3D **Scroll-Craft** a particelle arcobaleno reattive allo scroll e al cursore, una vetrina interattiva con i 7 gadget 3D della Fondazione e un pannello CMS dedicato (`/admin`) collegato a **Supabase**.
 
-## Contenuto della consegna
+---
 
-- `dist/` contiene la build pronta per un hosting statico. Pubblica il contenuto della cartella alla radice del sito.
-- `src/` e `public/` contengono il progetto modificabile e i media usati dalla landing.
-- `docs/` raccoglie le istruzioni di manutenzione e collaudo.
+## Indice
 
-Per vedere la build già compilata in locale, avvia un server HTTP dalla radice del progetto.
+1. [Panoramica della Landing Page](#1-panoramica-della-landing-page)
+2. [Struttura delle Cartelle](#2-struttura-delle-cartelle)
+3. [Pannello CMS di Rossella (`/admin`) e Supabase](#3-pannello-cms-di-rossella-admin-e-supabase)
+4. [Aggiornare Loghi, Modelli 3D e Asset](#4-aggiornare-loghi-modelli-3d-e-asset)
+5. [Sviluppo, Collaudo e Deploy su Vercel](#5-sviluppo-collaudo-e-deploy-su-vercel)
 
-```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
+---
+
+## 1. Panoramica della Landing Page
+
+### Stack Tecnologico
+
+- **Frontend**: React 19, TypeScript 5.9, Vite 8, React Router 7
+- **Stile e animazioni**: Tailwind CSS v4, CSS custom tokens (`src/styles.css`), Motion (`motion/react`), Radix UI Dialog, Lucide Icons, font self-hosted **Fraunces** e **Manrope** (`@fontsource`)
+- **Motore 3D**: Three.js + React Three Fiber (`@react-three/fiber`) con decoder **Draco** locale (`public/media/draco/`)
+- **Backend / CMS**: Supabase (Database PostgreSQL, Auth e Storage bucket `media`)
+- **Hosting**: Vercel (build statica SPA in `dist/`)
+
+### Navigazione e Identità Visiva
+
+- **Navbar flottante a pillola** (`.site-header` / `.header-inner`): centrata in alto con effetto vetro satinato, contiene sulla sinistra il solo pittogramma SVG (`/media/pittogramma.svg`) separato da un divisore sottile e sulla destra i link rapidi alle sezioni con stato attivo aggiornato via `IntersectionObserver`.
+- **Logo Hero responsive**: utilizza `<picture>` per servire `/media/logo-orizzontale.svg` su desktop (`min-width: 768px`) e `/media/logo-verticale.svg` su mobile (`max-width: 767px`).
+
+### Le 8 Sezioni della Landing
+
+| # | Ancora | Sezione | Contenuto principale |
+| --- | --- | --- | --- |
+| 1 | `#inizio` | **Hero** | Logo SVG responsive incorniciato dai due Cuori Alati 3D in particelle e invito allo scorrimento. |
+| 2 | `#storia` | **La Storia** | Il racconto essenziale da cui nasce la Fondazione accanto al ritratto di Diana (`ritratto-diana.webp`). |
+| 3 | `#obiettivi` | **Come si comincia a donare** | Due percorsi sintetici (*Donare il sangue* dai 18 anni e *Donare il midollo osseo* 18–35 anni con link IBMDR e guida PDF) + banner scuola con chiamata diretta a Rossella. |
+| 4 | `#progetti` | **I progetti in evidenza** | Galleria espandibile (`ExpandableGallery`) alimentata dal CMS per i progetti nelle scuole e in ospedale. |
+| 5 | `#nuovi-eventi` | **Nuovi eventi** | Schede minimali (foto, badge categoria/data/luogo, titolo e sintesi) affiancate da una finestra 3D a sinistra. |
+| 6 | `#eventi` | **Dove ci siamo incontrati** | Sfera fotografica interattiva (`SphereImageGrid`) trascinabile, con apertura modale del racconto di ogni tappa. |
+| 7 | `#gadget` | **I gadget della Fondazione** | Stage 3D aperto sulla sinistra con tutti i 7 gadget visibili insieme e pannello descrittivo unificato sulla destra (`GadgetGallery`) con pulsante di chiamata diretta a Rossella. |
+| 8 | `#contatti` | **Contatti** | Finale monumentale del Cuore Alato 3D sopra una card essenziale con i soli contatti diretti: telefono (`tel:+393382974641`), Instagram e Facebook. |
+
+### Scena 3D Scroll-Craft: *Living Rainbow Pointcloud*
+
+Gestita da `src/worldflight/ImmersiveWorldCanvas.tsx` (caricata in lazy-loading dietro `CanvasErrorBoundary`):
+
+- **Zero unicorni 3D**: l'intera scenografia è costruita attorno al simbolo del **Cuore Alato** campionato da `/media/winged-heart-line.webp`, affiancato da stelle ambientali e due nastri arcobaleno tridimensionali.
+- **Prestazioni 60 fps e interazione cursore**: la pointcloud arcobaleno usa `BufferAttribute` con `DynamicDrawUsage` e interpolazione continua nel loop `useFrame`, reagendo al movimento del mouse (parallasse fluida e repulsione/increspatura morbida delle particelle).
+- **8 formazioni in morphing lungo lo scroll**:
+  0. `#inizio`: due grandi Cuori Alati 3D ai lati del logo centrale.
+  1. `#storia`: aura del Cuore Alato sulla destra attorno al ritratto di Diana.
+  2. `#obiettivi`: doppio flusso arcobaleno ascendente sui margini destro e sinistro.
+  3. `#progetti`: doppia costellazione alata che incornicia la galleria progetti.
+  4. `#nuovi-eventi`: grande Cuore Alato scultoreo sul lato sinistro.
+  5. `#eventi`: anello orbitale inclinato 3D attorno alla sfera fotografica.
+  6. `#gadget`: piedistallo luminoso e aureola 3D attorno ai modelli dei gadget.
+  7. `#contatti`: grande Cuore Alato monumentale centrato sopra la card finale.
+- **Accessibilità e fallback**: rispetta `prefers-reduced-motion` (disattivando il movimento continuo) e mostra automaticamente l'immagine WebP statica del gadget selezionato se WebGL non è disponibile.
+
+### I 7 Modelli 3D Unificati (`#gadget`)
+
+Tutti i 7 articoli sono mostrati insieme in un'unica vista unificata (senza schede di categoria separate):
+
+- **4 articoli solidali** (con contributo solidale indicato nel badge): `T-shirt`, `Felpa`, `Cappello`, `Libro`.
+- **3 omaggi gratuiti** (evidenziati dalla nota *"Spilla, penna e bracciale sono omaggi gratuiti della Fondazione."* e badge `Omaggio`): `Spilla`, `Penna`, `Bracciale`.
+
+Nello stage 3D a sinistra il modello selezionato è in primo piano (ruotabile trascinando con mouse o touch), mentre gli altri 6 ruotano dolcemente nei 6 slot orbitali circostanti (`DESKTOP_GADGET_HALO` / `MOBILE_GADGET_HALO`) e possono essere cliccati direttamente in 3D per portarli al centro.
+
+---
+
+## 2. Struttura delle Cartelle
+
+```text
+.
+├── README.md                         # Documentazione unica del progetto
+├── index.html                        # Entry HTML, meta tag SEO/Open Graph e title
+├── package.json                      # Dipendenze e script npm (Node 24)
+├── tsconfig.json                     # Configurazione TypeScript strict
+├── vite.config.ts                    # Configurazione Vite 8 + Tailwind v4 + alias @/
+├── vercel.json                       # Rewrite SPA (/admin), security headers e cache media
+├── .env.example                      # Template variabili d'ambiente Supabase
+│
+├── src/
+│   ├── main.tsx                      # Router React (/ e /admin) + import font locali
+│   ├── App.tsx                       # Layout completo della landing (Header + 8 sezioni)
+│   ├── styles.css                    # Design system, responsive breakpoints e stili CMS
+│   ├── rainbow.ts                    # Gradienti e variabili CSS della palette arcobaleno
+│   ├── admin/
+│   │   └── AdminPage.tsx             # Pannello CMS protetto per Rossella (/admin)
+│   ├── components/
+│   │   ├── GadgetGallery.tsx         # Pannello unificato dei 7 gadget (solidali + omaggi)
+│   │   └── ui/
+│   │       ├── dialog.tsx            # Wrapper accessibile Radix Dialog
+│   │       ├── gallery-animation.tsx # Galleria espandibile dei progetti con modale
+│   │       └── img-sphere.tsx        # Sfera 3D fotografica interattiva dell'archivio eventi
+│   ├── content/
+│   │   ├── index.ts                  # Tipi TypeScript, recapiti, loghi e fallback locali
+│   │   └── useCmsContent.ts          # Hook di lettura live da Supabase con fallback locale
+│   ├── lib/
+│   │   ├── supabase.ts               # Client Supabase (env vars + fallback pubblico)
+│   │   └── utils.ts                  # Utility classi CSS (clsx + tailwind-merge)
+│   └── worldflight/
+│       ├── ImmersiveWorldCanvas.tsx  # Scena 3D unificata (Pointcloud 8 atti + 7 gadget GLB)
+│       ├── draco.ts                  # Singleton DRACOLoader con decoder in /media/draco/
+│       ├── index.ts                  # Definizione delle 8 tappe (flightStops, StopId)
+│       └── rainbow.ts                # Campionamento colore arcobaleno per le particelle 3D
+│
+├── public/
+│   ├── robots.txt                    # Direttive motori di ricerca
+│   ├── licenses/                     # Licenze OFL per Fraunces e Manrope
+│   └── media/
+│       ├── pittogramma.svg           # Pittogramma SVG nella navbar flottante
+│       ├── logo-orizzontale.svg      # Logo SVG desktop (Hero >= 768px)
+│       ├── logo-verticale.svg        # Logo SVG mobile (Hero < 768px)
+│       ├── marchio.webp              # Marchio raster usato in /admin
+│       ├── ritratto-diana.webp       # Ritratto di Diana (#storia)
+│       ├── winged-heart-line.webp    # Maschera sorgente per le particelle del Cuore Alato
+│       ├── og-cover.jpg              # Cover Open Graph per anteprime social
+│       ├── silhouette.webp           # Asset grafico ausiliario
+│       ├── gadget/                   # 7 modelli .glb (Draco) + 7 anteprime .webp
+│       ├── archivio/                 # Foto eventi/progetti (.webp, -thumb.webp) + guida-midollo.pdf
+│       └── draco/                    # Decoder Draco locale (.js / .wasm)
+│
+└── originali/                        # Sorgenti di lavoro e archivio storico (non pubblicati in dist/)
+    ├── loghi-svg/                    # Sorgenti SVG originali (LogoOrizzontale, LogoVerticale, Pittogramma)
+    ├── modelli-fbx/                  # Modelli 3D sorgente .fbx dei gadget
+    ├── immagini-riferimento/         # Materiale grafico di riferimento (Diana.png, Merch.png, ...)
+    └── archivio-v1/
+        ├── code/                     # File sorgente della v1 sostituiti dal motore unificato
+        ├── media/                    # Asset 3D unicorno della v1 non più utilizzati
+        └── docs/                     # Vecchi documenti Markdown unificati in questo README
 ```
 
-Apri [localhost:8080](http://localhost:8080/).
+---
 
-## Modifica e ricompilazione
+## 3. Pannello CMS di Rossella (`/admin`) e Supabase
 
-Servono **Node.js 24** e npm. Dalla radice della cartella:
+### Accesso al Pannello
+
+- Il pannello è raggiungibile direttamente all'indirizzo **`/admin`** (ad esempio `https://<tuo-dominio>/admin`).
+- Il link pubblico al pannello è stato rimosso dal footer per mantenere la sezione `#contatti` minimale; Rossella può salvare `/admin` nei preferiti del browser.
+- L'accesso è protetto tramite **Supabase Auth** (`signInWithPassword` con email e password). Le modifiche in scrittura sulle tabelle e sullo storage sono consentite solo agli utenti autenticati secondo le policy RLS di Supabase.
+
+### Le 4 Schede del Pannello
+
+1. **Nuovi Eventi (`upcoming_events`)**: permette di creare, ordinare (`sort_order`), mostrare/nascondere (`is_visible`), modificare o eliminare gli appuntamenti mostrati nella sezione `#nuovi-eventi`.
+2. **Progetti in Evidenza (`projects`)**: gestisce le schede della galleria espandibile `#progetti` (titolo, badge, luogo, sintesi, dettaglio, foto e link).
+3. **Gadget Solidali e Gratuiti (`gadgets`)**: consente di aggiornare i testi, i prezzi/contributi, la tipologia (`solidale` o `gratuito`), i badge (`Omaggio`), l'ordine e la visibilità dei gadget in `#gadget`.
+4. **Archivio Sfera Eventi (`archive_events`)**: gestisce le foto e i racconti delle tappe passate mostrati nella sfera 3D `#eventi`.
+
+### Caricamento e Compressione Automatica delle Foto
+
+Quando Rossella carica un'immagine da qualsiasi scheda in `/admin`:
+
+1. Il browser esegue `compressImageToWebp()` (`src/admin/AdminPage.tsx`): ridimensiona l'immagine mantenendo le proporzioni fino a un massimo di **1400 px** sul lato lungo e la converte in **WebP** (qualità `0.84`) via HTML5 `<canvas>`.
+2. Il file compresso viene caricato direttamente nel bucket pubblico **`media`** di **Supabase Storage** (`<cartella>/<slug>-<timestamp>.webp`).
+3. L'URL pubblico restituito aggiorna immediatamente il campo immagine della scheda (ricordare poi di cliccare **Salva** sulla scheda per confermare su database).
+
+### Tabelle Database Supabase
+
+Il progetto utilizza 4 tabelle nello schema `public` (lette in sola lettura pubblica tramite `useCmsContent.ts` filtrando `is_visible = true` e ordinando per `sort_order ASC`):
+
+| Tabella | Sezione servita | Colonne principali |
+| --- | --- | --- |
+| `projects` | `#progetti` | `id`, `title`, `badge`, `place`, `summary`, `detail`, `image_src`, `cta_label`, `cta_url`, `sort_order`, `is_visible` |
+| `upcoming_events` | `#nuovi-eventi` | `id`, `title`, `category`, `place`, `date_label`, `date_iso`, `summary`, `detail`, `image_src`, `cta_label`, `cta_url`, `sort_order`, `is_visible` |
+| `gadgets` | `#gadget` | `id`, `label`, `item`, `kind` (`solidale` \| `gratuito`), `icon`, `category`, `price`, `badge`, `glb`, `src`, `alt`, `description`, `availability_note`, `sort_order`, `is_visible` |
+| `archive_events` | `#eventi` | `id`, `title`, `category`, `place`, `date_label`, `date_iso`, `summary`, `description`, `source_label`, `url`, `src`, `full_src`, `alt`, `is_placeholder`, `sort_order`, `is_visible` |
+
+### Fallback Locale Automatico
+
+L'hook `useCmsContent()` (`src/content/useCmsContent.ts`) inizializza lo stato con i dati statici definiti in `src/content/index.ts` e avvia in background il fetch parallelo da Supabase. In caso di rete assente, credenziali mancanti o errore temporaneo del database, la landing resta completamente navigabile senza errori mostrando i contenuti di fallback integrati nel bundle.
+
+---
+
+## 4. Aggiornare Loghi, Modelli 3D e Asset
+
+### Loghi SVG
+
+I tre loghi vettoriali attivi risiedono in `public/media/`:
+
+- `public/media/pittogramma.svg` — usato nella navbar flottante (`SiteHeader` in `src/App.tsx`).
+- `public/media/logo-orizzontale.svg` — usato nell'Hero su desktop (`min-width: 768px`).
+- `public/media/logo-verticale.svg` — usato nell'Hero su mobile (`max-width: 767px`).
+
+Per sostituire un logo, sovrascrivi il relativo file in `public/media/` mantenendo lo stesso nome (e archivia una copia del sorgente in `originali/loghi-svg/`). I riferimenti centralizzati sono esposti anche in `brandLogos` dentro `src/content/index.ts`.
+
+### Modelli 3D dei Gadget (`.glb` con compressione Draco)
+
+I 7 modelli 3D si trovano in `public/media/gadget/` insieme alle rispettive anteprime fallback `.webp`:
+
+- `t-shirt.glb`, `felpa.glb`, `cappello.glb`, `libro.glb`, `spilla.glb`, `penna.glb`, `bracciale.glb`
+
+I sorgenti originali `.fbx` sono archiviati in `originali/modelli-fbx/`. Per aggiornare un modello:
+
+1. Esporta il modello da Blender/strumento 3D in formato **glTF Binary (`.glb`)** centrato sull'origine, con materiali PBR leggeri e compressione **Draco** attiva.
+2. Verifica che il peso resti contenuto (idealmente sotto 1–2 MB per modello) e sostituisci il file corrispondente in `public/media/gadget/`.
+3. Aggiorna anche l'anteprima `.webp` omonima usata come fallback quando WebGL non è disponibile.
+4. Il decoder Draco è servito in locale da `public/media/draco/` (configurato in `src/worldflight/draco.ts`), quindi non richiede CDN esterne.
+
+### Foto Archivio e Documenti PDF
+
+- **Tramite CMS (consigliato per nuovi contenuti)**: carica le foto direttamente da `/admin`; verranno compresse automaticamente in WebP e ospitate su Supabase Storage.
+- **Asset statici locali**: le foto di fallback (`*.webp` e `*-thumb.webp`) e il pieghevole informativo `guida-midollo.pdf` si trovano in `public/media/archivio/`. Se sostituisci `guida-midollo.pdf`, mantieni lo stesso nome file per preservare il link nella sezione `#obiettivi`.
+
+---
+
+## 5. Sviluppo, Collaudo e Deploy su Vercel
+
+### Requisiti e Comandi
+
+È richiesto **Node.js 24** (`engines.node: "24.x"` in `package.json`).
 
 ```sh
+# 1. Installa le dipendenze con lockfile esatto
 npm ci
+
+# 2. Avvia il server di sviluppo Vite con HMR
 npm run dev
-```
 
-Apri l’URL indicato da Vite. Il menu nell’intestazione porta alle sei tappe e il pulsante **Versione lineare** mostra la stessa pagina in flusso normale, senza scena 3D: si attiva da solo se il sistema chiede movimento ridotto, se WebGL non è disponibile o se il modello 3D non si carica. Per provare i file che verranno pubblicati:
-
-```sh
+# 3. Verifica i tipi TypeScript (0 errori richiesti)
 npm run check
+
+# 4. Esegui typecheck + build di produzione in dist/
 npm run build
+
+# 5. Anteprima locale della build di produzione
 npm run preview
 ```
 
-La build scrive in `dist/`. La landing funziona con file statici e link esterni e non richiede credenziali, variabili d’ambiente o un database.
+### Variabili d'Ambiente
 
-## Dove intervenire
+Copia `.env.example` in `.env.local` per sovrascrivere il progetto Supabase in sviluppo locale:
 
-| Percorso | Cosa contiene |
-| --- | --- |
-| [`src/content/`](src/content/) | Recapiti, collegamenti, eventi, didascalie e voci degli articoli solidali |
-| [`src/components/`](src/components/) | Componenti della pagina e dialoghi |
-| [`src/worldflight/`](src/worldflight/) | Tappe, posizione della camera, caricamento WebGL e sincronizzazione con lo scroll |
-| [`src/App.tsx`](src/App.tsx) e [`src/styles.css`](src/styles.css) | Struttura della landing, testi delle sezioni e stili |
-| [`public/media/`](public/media/) | Immagini, modello 3D, decoder e pieghevole serviti dal sito |
-| [`docs/`](docs/) | Istruzioni per mantenere, verificare e pubblicare la landing |
+```env
+VITE_SUPABASE_URL=https://znysaibhcbwteapsiaot.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=<chiave-pubblica-supabase>
+```
 
-Gli originali di lavorazione sono conservati nel progetto sorgente. La cartella `public/` contiene le risorse usate dalla landing, incluso il modello 3D esportato per il web.
+Su Vercel, imposta le stesse due variabili (`VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`) nelle **Environment Variables** del progetto per gli ambienti *Production* e *Preview*. `src/lib/supabase.ts` supporta sia `VITE_SUPABASE_PUBLISHABLE_KEY` sia la legacy `VITE_SUPABASE_ANON_KEY`, con fallback integrato verso il progetto Supabase di produzione.
 
-## Documentazione
+### Collaudo Rapido Pre-Rilascio
 
-- [Architettura della landing](docs/architettura.md)
-- [Aggiornare contenuti e asset](docs/contenuti-e-asset.md)
-- [Collaudo, deploy e rollback](docs/collaudo-e-rilascio.md)
-- [Brief Scroll Craft](docs/brief-scroll-craft.md)
+Prima di promuovere una release in produzione:
+
+1. Esegui `npm run check && npm run build` e conferma uscita con codice `0`.
+2. Apri `npm run preview` e verifica:
+   - **Desktop (`>= 1024px`)**: navbar flottante centrata con solo pittogramma, logo orizzontale in Hero, transizione fluida delle 8 formazioni 3D allo scroll, interazione drag sui 7 gadget 3D unificati, sfera eventi cliccabile.
+   - **Mobile (`~390px`)**: logo verticale in Hero, nessuna barra di scorrimento orizzontale indesiderata, pulsanti di chiamata diretta (`tel:+393382974641`) funzionanti.
+   - **Sezione Contatti (`#contatti`)**: presenza dei soli 3 pulsanti (Telefono, Instagram, Facebook).
+   - **Pannello `/admin`**: caricamento corretto della rotta SPA, login, visualizzazione delle 4 schede e salvataggio su Supabase.
+
+### Deploy su Vercel e Rollback
+
+Il file `vercel.json` configura automaticamente:
+
+- **Framework**: `vite` (`installCommand: "npm ci"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`).
+- **Rewrite SPA**: tutte le rotte (`/(.*)`) puntano a `/index.html` così `/admin` risponde correttamente anche al ricaricamento diretto della pagina.
+- **Header HTTP**: security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`) e `Cache-Control` ottimizzato su `/media/(.*)`.
+
+**Deploy**: ogni push sul branch principale (o comando `vercel --prod` dalla CLI Vercel) avvia la build e pubblica automaticamente il contenuto di `dist/`.
+
+**Rollback**: dalla dashboard Vercel del progetto, apri la scheda **Deployments**, seleziona l'ultimo deploy stabile precedente e clicca **Instant Rollback** (o **Promote to Production**). Il ripristino è immediato e non richiede una nuova compilazione.

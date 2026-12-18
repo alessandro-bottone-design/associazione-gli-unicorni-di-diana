@@ -1,26 +1,24 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { CSSProperties, MouseEvent, ReactNode } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import {
-  ArrowDownRight, ArrowUpRight, Bone, Calendar,
+  ArrowDown, ArrowDownRight, ArrowUpRight, Bone, Calendar,
   Droplet, Facebook, FileText, GraduationCap,
-  Instagram, Lock, MapPin, MessageCircle, Phone,
+  Instagram, MapPin, Phone,
 } from 'lucide-react'
 import { domAnimation, LazyMotion, MotionConfig, useReducedMotion } from 'motion/react'
 import {
-  brandLogo, chapters, contacts, dianaPortrait, donation,
-  foundation, schoolContact, solidarity, whatsapp,
+  chapters, contacts, dianaPortrait, donation,
+  foundation, solidarity,
 } from './content'
 import type { ArchiveEventItem, FeaturedProject, SolidarityProduct, UpcomingEvent } from './content'
 import { useCmsContent } from './content/useCmsContent'
-import { FlightStage } from './worldflight/FlightStage'
-import { flightLength, flightStops } from './worldflight'
-import type { FlightPose, StopId } from './worldflight'
+import type { StopId } from './worldflight'
 import SphereImageGrid from './components/ui/img-sphere'
 import ExpandableGallery from './components/ui/gallery-animation'
 import GadgetGallery from './components/GadgetGallery'
-import { IbanBox } from './components/IbanBox'
-import { useScrollStory } from './worldflight/useScrollStory'
 import { rainbowBorder, rainbowGradient, rainbowPastelWash, rainbowSurface } from './rainbow'
+
+const ImmersiveWorldCanvas = lazy(() => import('./worldflight/ImmersiveWorldCanvas'))
 
 const rainbowVars = {
   '--rainbow-gradient': rainbowGradient,
@@ -41,11 +39,11 @@ function ExternalLink({ href, children, className }: { href: string; children: R
 function SiteHeader({ activeChapter }: { activeChapter: StopId }) {
   return (
     <header className="site-header">
-      <div className="shell header-inner">
+      <div className="header-inner">
         <a className="brand" href="#inizio" aria-label={`${foundation}, inizio pagina`}>
-          <img src="/media/marchio.webp" width="38" height="48" alt="" />
+          <img src="/media/pittogramma.svg" width="38" height="44" alt="" />
         </a>
-        <nav className="site-nav" aria-label="Tappe della storia">
+        <nav className="site-nav" aria-label="Sezioni della pagina">
           {chapters.map(({ id, label }) => {
             const isCurrent = id === activeChapter
             return (
@@ -65,58 +63,66 @@ function SiteHeader({ activeChapter }: { activeChapter: StopId }) {
   )
 }
 
-function Hero({ fallback }: { fallback: boolean }) {
+function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title" tabIndex={-1}>
-      <div className="shell hero-inner">
-        <h1 id="hero-title" aria-label={foundation}>
-          Gli Unicorni <em>di Diana.</em>
-        </h1>
-        <div className="hero-stage" aria-hidden="true">
-          {fallback && (
-            <img
-              className="fallback-poster"
-              src={brandLogo.src}
-              width={brandLogo.width}
-              height={brandLogo.height}
-              alt=""
-            />
-          )}
+    <section id="inizio" className="hero-section" aria-labelledby="hero-title" tabIndex={-1}>
+      <h1 id="hero-title" className="sr-only">
+        {foundation}
+      </h1>
+      <div className="shell hero-shell">
+        <div className="hero-stage-box">
+          <figure className="hero-logo-figure">
+            <picture className="hero-logo-picture">
+              <source media="(min-width: 768px)" srcSet="/media/logo-orizzontale.svg" />
+              <img
+                className="hero-logo-img"
+                src="/media/logo-verticale.svg"
+                alt="Fondazione Gli Unicorni di Diana"
+                fetchPriority="high"
+              />
+            </picture>
+          </figure>
         </div>
-        <p className="hero-cue">Scorri per scoprire di più</p>
+
+        <a className="hero-scroll-cue" href="#storia">
+          <span>Scorri per iniziare il viaggio</span>
+          <span className="hero-scroll-icon" aria-hidden="true">
+            <ArrowDown size={16} />
+          </span>
+        </a>
       </div>
     </section>
   )
 }
 
-function Story({ fallback }: { fallback: boolean }) {
+function Story() {
   return (
-    <section className="chapter story" aria-labelledby="story-title" tabIndex={-1}>
+    <section id="storia" className="chapter story" aria-labelledby="story-title" tabIndex={-1}>
       <div className="shell chapter-shell">
         <div className="story-layout">
-          <div className="story-copy">
-            <h2 id="story-title">
-              Da Diana,
-              <br /> <em>il primo passo.</em>
-            </h2>
-            <p>Diana aveva sei anni. Il suo sorriso è il punto da cui parte questa storia.</p>
-            <p>Nel suo ricordo sono nati Gli Unicorni di Diana, per far conoscere la donazione di sangue e midollo osseo.</p>
-            <p>Oggi incontriamo studentesse e studenti, ascoltiamo le loro domande e raccontiamo da dove cominciare.</p>
-            <a className="text-link story-next" href="#obiettivi">
-              Scopri come donare <ArrowDownRight size={17} />
-            </a>
+          <div className="story-copy glass-card">
+            <h2 id="story-title">Da Diana, il primo passo</h2>
+            <p className="story-lead">
+              Diana aveva sei anni: nel suo ricordo portiamo nelle scuole e negli ospedali la cultura del dono di sangue
+              e midollo osseo.
+            </p>
+            <div className="story-actions">
+              <a className="button button-ink" href="#obiettivi">
+                <span>Scopri come donare</span>
+                <ArrowDownRight size={17} />
+              </a>
+            </div>
           </div>
-          {fallback && (
-            <figure className="story-portrait">
-              <img
-                src={dianaPortrait.src}
-                width={dianaPortrait.width}
-                height={dianaPortrait.height}
-                alt="Ritratto di Diana"
-                decoding="async"
-              />
-            </figure>
-          )}
+
+          <figure className="story-portrait glass-card">
+            <img
+              src={dianaPortrait.src}
+              width={dianaPortrait.width}
+              height={dianaPortrait.height}
+              alt="Ritratto di Diana"
+              decoding="async"
+            />
+          </figure>
         </div>
       </div>
     </section>
@@ -125,55 +131,64 @@ function Story({ fallback }: { fallback: boolean }) {
 
 function Objectives() {
   return (
-    <section className="chapter objectives" aria-labelledby="objectives-title" tabIndex={-1}>
+    <section id="obiettivi" className="chapter objectives" aria-labelledby="objectives-title" tabIndex={-1}>
       <div className="shell chapter-shell">
-        <div className="objective-heading">
-          <h2 id="objectives-title">
-            Come si comincia
-            <br /> <em>a donare?</em>
-          </h2>
-          <p>
-            Se hai almeno 18 anni e vuoi fare il primo passo, scegli da dove iniziare. Ogni percorso ha requisiti e
-            passaggi propri.
-          </p>
+        <div className="section-heading section-heading--centered">
+          <h2 id="objectives-title">Come si comincia a donare</h2>
         </div>
+
         <div className="pathways">
-          <article className="pathway">
-            <span className="pathway-icon">
-              <Droplet size={28} strokeWidth={1.5} />
-            </span>
-            <h3>Donare sangue</h3>
-            <p>
-              Dai 18 anni, in buona salute, dopo un colloquio medico: scopri come funziona la donazione e trova un
-              centro trasfusionale.
-            </p>
-            <ExternalLink className="text-link" href={donation.blood}>
-              Come donare il sangue <ArrowUpRight size={18} />
-            </ExternalLink>
+          <article className="pathway glass-card">
+            <div className="pathway-top">
+              <span className="pathway-icon" aria-hidden="true">
+                <Droplet size={24} strokeWidth={1.7} />
+              </span>
+              <span className="pathway-age">Dai 18 anni</span>
+            </div>
+            <h3>Donare il sangue</h3>
+            <p>Scopri come funziona la donazione periodica e trova il centro trasfusionale più vicino.</p>
+            <div className="pathway-links">
+              <ExternalLink className="button button-outline" href={donation.blood}>
+                <span>Guida alla donazione di sangue</span>
+                <ArrowUpRight size={16} />
+              </ExternalLink>
+            </div>
           </article>
-          <article className="pathway">
-            <span className="pathway-icon">
-              <Bone size={28} strokeWidth={1.5} />
-            </span>
-            <h3>Donare midollo osseo</h3>
-            <p>
-              Iscrizione tra i 18 e i 35 anni nel Registro italiano dei donatori: per iniziare basta un prelievo di
-              sangue o un tampone salivare.
-            </p>
-            <ExternalLink className="text-link" href={donation.marrow}>
-              Vai al registro donatori <ArrowUpRight size={18} />
-            </ExternalLink>
-            <ExternalLink className="text-link resource-link" href="/media/archivio/guida-midollo.pdf">
-              <FileText size={16} /> Pieghevole della campagna (PDF, 2,3 MB) <ArrowUpRight size={16} />
-            </ExternalLink>
+
+          <article className="pathway glass-card">
+            <div className="pathway-top">
+              <span className="pathway-icon" aria-hidden="true">
+                <Bone size={24} strokeWidth={1.7} />
+              </span>
+              <span className="pathway-age">Tra 18 e 35 anni</span>
+            </div>
+            <h3>Donare il midollo osseo</h3>
+            <p>L’iscrizione al Registro Donatori (IBMDR) richiede solo un prelievo di sangue o un tampone salivare.</p>
+            <div className="pathway-links">
+              <ExternalLink className="button button-ink" href={donation.marrow}>
+                <span>Iscriviti al registro donatori</span>
+                <ArrowUpRight size={16} />
+              </ExternalLink>
+              <ExternalLink className="text-link resource-link" href="/media/archivio/guida-midollo.pdf">
+                <FileText size={16} />
+                <span>Scarica il pieghevole informativo (PDF)</span>
+                <ArrowUpRight size={15} />
+              </ExternalLink>
+            </div>
           </article>
         </div>
-        <div className="school-note">
-          <GraduationCap size={28} strokeWidth={1.5} />
-          <p>Vuoi parlare di donazione nella tua scuola?</p>
-          <ExternalLink className="text-link" href={schoolContact}>
-            Portaci nella tua scuola <ArrowUpRight size={18} />
-          </ExternalLink>
+
+        <div className="school-banner glass-card">
+          <div className="school-banner-copy">
+            <span className="school-banner-icon" aria-hidden="true">
+              <GraduationCap size={24} strokeWidth={1.7} />
+            </span>
+            <strong>Vuoi portare la Fondazione nella tua scuola?</strong>
+          </div>
+          <a className="button button-ink" href={`tel:${contacts.telephone}`}>
+            <Phone size={16} />
+            <span>Chiama Rossella · {contacts.phone}</span>
+          </a>
         </div>
       </div>
     </section>
@@ -182,18 +197,10 @@ function Objectives() {
 
 function Projects({ projects }: { projects: readonly FeaturedProject[] }) {
   return (
-    <section className="chapter projects" aria-labelledby="projects-title" tabIndex={-1}>
+    <section id="progetti" className="chapter projects" aria-labelledby="projects-title" tabIndex={-1}>
       <div className="shell chapter-shell">
-        <div className="projects-header">
-          <div>
-            <h2 id="projects-title">
-              I progetti <em>in evidenza.</em>
-            </h2>
-            <p>
-              Dalle scuole ai reparti dell’Ospedale Santobono Pausilipon: passa sopra o tocca una card per espandere ogni
-              progetto.
-            </p>
-          </div>
+        <div className="section-heading section-heading--centered">
+          <h2 id="projects-title">I progetti in evidenza</h2>
         </div>
         <ExpandableGallery projects={projects} className="projects-gallery" />
       </div>
@@ -203,87 +210,71 @@ function Projects({ projects }: { projects: readonly FeaturedProject[] }) {
 
 function UpcomingEventsSection({ events }: { events: readonly UpcomingEvent[] }) {
   return (
-    <section className="chapter upcoming" aria-labelledby="upcoming-title" tabIndex={-1}>
-      <div className="shell chapter-shell">
-        <div className="upcoming-header">
-          <h2 id="upcoming-title">
-            Nuovi <em>eventi.</em>
-          </h2>
-          <p>I prossimi incontri nelle scuole, le campagne solidali e gli appuntamenti in programma.</p>
-        </div>
+    <section id="nuovi-eventi" className="chapter upcoming" aria-labelledby="upcoming-title" tabIndex={-1}>
+      <div className="shell chapter-shell upcoming-split-layout">
+        <div className="upcoming-3d-window" aria-hidden="true" />
 
-        {events.length > 0 ? (
-          <div className="upcoming-grid">
-            {events.map((item) => (
-              <article key={item.id} className="upcoming-card">
-                <div className="upcoming-card-media">
-                  <img src={item.imageSrc} alt={item.title} loading="lazy" />
-                  <span className="upcoming-card-category">{item.category}</span>
-                </div>
-                <div className="upcoming-card-body">
-                  <div className="upcoming-card-meta">
-                    {item.dateLabel && (
-                      <span className="upcoming-meta-pill">
-                        <Calendar size={14} strokeWidth={1.8} />
-                        <time dateTime={item.dateIso}>{item.dateLabel}</time>
-                      </span>
-                    )}
-                    {item.place && (
-                      <span className="upcoming-meta-pill">
-                        <MapPin size={14} strokeWidth={1.8} />
-                        <span>{item.place}</span>
-                      </span>
-                    )}
-                  </div>
-                  <h3>{item.title}</h3>
-                  <p className="upcoming-card-summary">{item.summary}</p>
-                  {item.detail && <p className="upcoming-card-detail">{item.detail}</p>}
-                  <div className="upcoming-card-footer">
-                    <ExternalLink
-                      className="button button-ink upcoming-card-cta"
-                      href={
-                        item.ctaUrl ||
-                        whatsapp(`Ciao Rossella, vorrei informazioni sull'evento «${item.title}».`)
-                      }
-                    >
-                      <MessageCircle size={17} />
-                      <span>{item.ctaLabel || 'Chiedi informazioni a Rossella'}</span>
-                      <ArrowUpRight size={16} />
-                    </ExternalLink>
-                  </div>
-                </div>
-              </article>
-            ))}
+        <div className="upcoming-content-col">
+          <div className="section-heading">
+            <h2 id="upcoming-title">Nuovi eventi</h2>
           </div>
-        ) : (
-          <div className="upcoming-empty">
-            <p>Nuovi appuntamenti in preparazione. Scrivi a Rossella o seguici sui social per le prossime date.</p>
-            <ExternalLink
-              className="button button-ink"
-              href={whatsapp('Ciao Rossella, vorrei conoscere i prossimi eventi in programma degli Unicorni di Diana.')}
-            >
-              <MessageCircle size={18} />
-              <span>Chiedi a Rossella</span>
-              <ArrowUpRight size={16} />
-            </ExternalLink>
-          </div>
-        )}
+
+          {events.length > 0 ? (
+            <div className="upcoming-stack">
+              {events.map((item) => (
+                <article key={item.id} className="upcoming-card glass-card">
+                  <div className="upcoming-card-media">
+                    <img src={item.imageSrc} alt={item.title} loading="lazy" />
+                  </div>
+                  <div className="upcoming-card-body">
+                    <div className="upcoming-card-meta">
+                      <span className="upcoming-category-pill">{item.category}</span>
+                      {item.dateLabel && (
+                        <span className="upcoming-meta-pill">
+                          <Calendar size={14} strokeWidth={1.8} />
+                          <time dateTime={item.dateIso}>{item.dateLabel}</time>
+                        </span>
+                      )}
+                      {item.place && (
+                        <span className="upcoming-meta-pill">
+                          <MapPin size={14} strokeWidth={1.8} />
+                          <span>{item.place}</span>
+                        </span>
+                      )}
+                    </div>
+                    <h3>{item.title}</h3>
+                    <p className="upcoming-card-summary">{item.summary}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="upcoming-empty glass-card">
+              <p>Nuovi appuntamenti in preparazione.</p>
+              <a className="button button-ink" href={`tel:${contacts.telephone}`}>
+                <Phone size={18} />
+                <span>Chiama Rossella · {contacts.phone}</span>
+              </a>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   )
 }
 
 function computeSphereSize() {
+  if (typeof window === 'undefined') return 520
   if (window.innerWidth < 720) {
-    return Math.round(Math.min(380, window.innerWidth * 0.92, window.innerHeight * 0.52))
+    return Math.round(Math.min(360, window.innerWidth - 48))
   }
-  if (window.innerWidth < 960) {
-    return Math.round(Math.min(520, window.innerWidth * 0.72, window.innerHeight * 0.58))
+  if (window.innerWidth < 1024) {
+    return Math.round(Math.min(480, window.innerWidth * 0.68))
   }
-  return Math.round(Math.min(680, window.innerWidth * 0.52, window.innerHeight * 0.76))
+  return 560
 }
 
-function Archive({ active, sphereItems }: { active: boolean; sphereItems: ArchiveEventItem[] }) {
+function Archive({ sphereItems }: { sphereItems: ArchiveEventItem[] }) {
   const [sphereSize, setSphereSize] = useState(computeSphereSize)
 
   useEffect(() => {
@@ -295,15 +286,11 @@ function Archive({ active, sphereItems }: { active: boolean; sphereItems: Archiv
   }, [])
 
   return (
-    <section className="chapter archive" aria-labelledby="archive-title" tabIndex={-1}>
+    <section id="eventi" className="chapter archive" aria-labelledby="archive-title" tabIndex={-1}>
       <div className="shell chapter-shell">
         <div className="archive-stage">
-          <div className="archive-heading">
-            <h2 id="archive-title">
-              Dove ci siamo
-              <br /> <em>incontrati.</em>
-            </h2>
-            <p>Dalle aule alle iniziative solidali. Trascina la sfera e clicca una bolla per scoprire ogni evento.</p>
+          <div className="archive-heading glass-card">
+            <h2 id="archive-title">Dove ci siamo incontrati</h2>
           </div>
           <div className="archive-sphere">
             <SphereImageGrid
@@ -314,9 +301,9 @@ function Archive({ active, sphereItems }: { active: boolean; sphereItems: Archiv
               momentumDecay={0.96}
               maxRotationSpeed={6}
               baseImageScale={0.17}
-              hoverScale={1.2}
-              autoRotate={active}
-              autoRotateSpeed={0.22}
+              hoverScale={1.18}
+              autoRotate
+              autoRotateSpeed={0.2}
             />
           </div>
         </div>
@@ -329,54 +316,34 @@ function Gadgets({
   gadgets,
   selectedId,
   onSelect,
+  webglUnavailable,
 }: {
   gadgets: readonly SolidarityProduct[]
   selectedId: string
   onSelect: (id: string) => void
+  webglUnavailable: boolean
 }) {
-  return (
-    <section className="chapter gadgets" aria-labelledby="gadgets-title" tabIndex={-1}>
-      <div className="shell chapter-shell">
-        <GadgetGallery gadgets={gadgets} selectedId={selectedId} onSelect={onSelect} />
-      </div>
-    </section>
-  )
-}
+  const activeItem = gadgets.find((g) => g.id === selectedId) ?? gadgets[0] ?? solidarity[0]
 
-function Contacts() {
   return (
-    <section className="chapter contact" aria-labelledby="contact-title" tabIndex={-1}>
+    <section id="gadget" className="chapter gadgets" aria-labelledby="gadgets-title" tabIndex={-1}>
       <div className="shell chapter-shell">
-        <div className="contact-layout">
-          <div className="contact-copy">
-            <h2 id="contact-title">
-              Un gesto può far <em>volare una vita.</em>
-            </h2>
-            <p className="contact-intro">Segui le iniziative o scrivi a Rossella per sapere da dove partire.</p>
-            <div className="contact-actions">
-              <ExternalLink
-                className="button button-ink"
-                href={whatsapp('Ciao Rossella, vorrei informazioni sulle attività degli Unicorni di Diana.')}
-              >
-                <MessageCircle size={20} /> Scrivi a Rossella <ArrowUpRight size={16} />
-              </ExternalLink>
-              <a className="button button-outline" href={`tel:${contacts.telephone}`}>
-                <Phone size={20} /> {contacts.phone}
-              </a>
-              <ExternalLink className="button button-outline" href={contacts.instagram}>
-                <Instagram size={20} /> Instagram <ArrowUpRight size={16} />
-              </ExternalLink>
-              <ExternalLink className="button button-outline" href={contacts.facebook}>
-                <Facebook size={20} /> Facebook <ArrowUpRight size={16} />
-              </ExternalLink>
+        <div className="gadgets-showcase">
+          <div className="gadgets-stage-col">
+            {webglUnavailable ? (
+              <div className="gadget-stage-fallback glass-card">
+                <img src={activeItem.src} alt={activeItem.alt} />
+              </div>
+            ) : (
+              <div className="gadget-open-stage-window" aria-hidden="true" />
+            )}
+          </div>
+
+          <div className="gadgets-info-col">
+            <div className="gadgets-header-inline">
+              <h2 id="gadgets-title">I gadget della Fondazione</h2>
             </div>
-            <IbanBox compact />
-            <div className="admin-footer-link">
-              <a href="/admin">
-                <Lock size={13} />
-                <span>Area gestione sito (Rossella)</span>
-              </a>
-            </div>
+            <GadgetGallery gadgets={gadgets} selectedId={selectedId} onSelect={onSelect} />
           </div>
         </div>
       </div>
@@ -384,44 +351,47 @@ function Contacts() {
   )
 }
 
-function indexForHash(hash: string) {
-  return flightStops.findIndex(({ id }) => hash === `#${id}`)
+function Contacts() {
+  return (
+    <section id="contatti" className="chapter contact" aria-labelledby="contact-title" tabIndex={-1}>
+      <div className="shell chapter-shell">
+        {/* Breathing 3D window above Contacts where the 2,200 particles form the Grand Final Winged Heart */}
+        <div className="contact-heart-3d-window" aria-hidden="true" />
+
+        <div className="contact-card glass-card">
+          <h2 id="contact-title">Contatti</h2>
+          <div className="contact-actions">
+            <a className="button button-ink" href={`tel:${contacts.telephone}`}>
+              <Phone size={18} />
+              <span>{contacts.phone}</span>
+            </a>
+            <ExternalLink className="button button-outline" href={contacts.instagram}>
+              <Instagram size={18} />
+              <span>Instagram</span>
+              <ArrowUpRight size={15} />
+            </ExternalLink>
+            <ExternalLink className="button button-outline" href={contacts.facebook}>
+              <Facebook size={18} />
+              <span>Facebook</span>
+              <ArrowUpRight size={15} />
+            </ExternalLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
 }
 
 export default function App() {
-  const track = useRef<HTMLElement>(null)
-  const pose = useRef<FlightPose>({ progress: 0 })
-  const [active, setActive] = useState(() => Math.max(0, indexForHash(location.hash)))
+  const [activeChapter, setActiveChapter] = useState<StopId>('inizio')
   const [webglUnavailable, setWebglUnavailable] = useState(false)
   const { projects, upcomingEvents, gadgets, sphereItems } = useCmsContent()
   const [selectedGadgetId, setSelectedGadgetId] = useState<string>(solidarity[0].id)
   const reducedMotion = useReducedMotion() ?? false
-  const flight = !webglUnavailable
 
   const onUnavailable = useCallback(() => {
     setWebglUnavailable(true)
   }, [])
-  const controller = useScrollStory(track, flight, pose.current, setActive, onUnavailable)
-
-  const onReady = useCallback(() => {
-    controller.current?.update()
-  }, [controller])
-
-  const goTo = useCallback(
-    (index: number, focus = false) => {
-      const stop = document.getElementById(flightStops[index].id)
-      if (!stop) return
-      stop.scrollIntoView({ behavior: 'instant', block: 'start' })
-      controller.current?.update()
-      setActive(index)
-      if (focus) {
-        requestAnimationFrame(() => {
-          stop.querySelector<HTMLElement>('.flight-panel > section')?.focus({ preventScroll: true })
-        })
-      }
-    },
-    [controller],
-  )
 
   useLayoutEffect(() => {
     const rootStyle = document.documentElement.style
@@ -430,104 +400,68 @@ export default function App() {
     })
   }, [])
 
-  useLayoutEffect(() => {
-    const index = indexForHash(location.hash)
-    if (index > 0) goTo(index)
-  }, [goTo])
-
   useEffect(() => {
-    function readHash() {
-      const index = indexForHash(location.hash)
-      if (index !== -1) goTo(index)
-      else if (!location.hash) goTo(0)
-    }
-    const restoration = history.scrollRestoration
-    history.scrollRestoration = 'manual'
-    window.addEventListener('hashchange', readHash)
-    return () => {
-      history.scrollRestoration = restoration
-      window.removeEventListener('hashchange', readHash)
-    }
-  }, [goTo])
+    const sectionIds = chapters.map((c) => c.id)
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null)
 
-  function navigate(event: MouseEvent<HTMLDivElement>) {
-    if (!flight) return
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return
-    }
-    const href = (event.target as Element).closest('a')?.getAttribute('href')
-    if (!href) return
-    const index = indexForHash(href)
-    if (index === -1) return
-    event.preventDefault()
-    if (location.hash !== href) history.pushState(null, '', href)
-    goTo(index, true)
-  }
+    if (!elements.length) return
 
-  const archiveStop = flightStops.findIndex(({ id }) => id === 'eventi')
-  const activeChapter = flightStops[active].id
-  const panels = [
-    <Hero fallback={webglUnavailable} />,
-    <Story fallback={webglUnavailable} />,
-    <Objectives />,
-    <Projects projects={projects} />,
-    <UpcomingEventsSection events={upcomingEvents} />,
-    <Archive active={!flight || active === archiveStop} sphereItems={sphereItems} />,
-    <Gadgets gadgets={gadgets} selectedId={selectedGadgetId} onSelect={setSelectedGadgetId} />,
-    <Contacts />,
-  ]
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)
+        if (visible[0]?.target.id) {
+          setActiveChapter(visible[0].target.id as StopId)
+        }
+      },
+      { rootMargin: '-22% 0px -45% 0px', threshold: [0.15, 0.4, 0.7] },
+    )
+
+    elements.forEach((el) => observer.observe(el))
+    return () => observer.disconnect()
+  }, [])
 
   return (
     <LazyMotion features={domAnimation} strict>
       <MotionConfig reducedMotion="user">
-        <div
-          className={flight ? 'flight-mode' : 'fallback-mode'}
-          data-chapter={activeChapter}
-          onClick={navigate}
-          style={rainbowStyle}
-        >
+        <div className="immersive-scroll-page" data-chapter={activeChapter} style={rainbowStyle}>
           <div className="page-atmosphere" aria-hidden="true" />
           <a className="skip-link" href="#inizio">
             Vai al contenuto
           </a>
           <SiteHeader activeChapter={activeChapter} />
-          {flight && (
-            <FlightStage
-              pose={pose.current}
-              gadgets={gadgets}
-              isGadgetActive={activeChapter === 'gadget'}
-              selectedGadgetId={selectedGadgetId}
-              onSelectGadget={setSelectedGadgetId}
-              reducedMotion={reducedMotion}
-              onReady={onReady}
-              onUnavailable={onUnavailable}
-            />
+
+          {/* Unified Full-Screen Living 3D Pointcloud & Gadget World (Zero 3D Unicorns) */}
+          {!webglUnavailable && (
+            <Suspense fallback={null}>
+              <ImmersiveWorldCanvas
+                gadgets={gadgets}
+                selectedGadgetId={selectedGadgetId}
+                onSelectGadget={setSelectedGadgetId}
+                reducedMotion={reducedMotion}
+                isGadgetChapter={activeChapter === 'gadget'}
+                onUnavailable={onUnavailable}
+              />
+            </Suspense>
           )}
-          <main ref={track} className="flight-track" style={{ '--flight-length': flightLength } as CSSProperties}>
-            {webglUnavailable && (
-              <p className="shell fallback-notice" role="status">
-                La scena 3D non è disponibile su questo dispositivo: puoi comunque consultare tutti i contenuti della
-                Fondazione.
-              </p>
-            )}
-            {flightStops.map(({ id, arrival }, index) => (
-              <div className="flight-stop" id={id} key={id} style={{ '--flight-arrival': arrival } as CSSProperties}>
-                <div
-                  className={`flight-panel${flight && active === index ? ' is-active' : ''}`}
-                  inert={flight && active !== index}
-                >
-                  {panels[index]}
-                </div>
-              </div>
-            ))}
-            {flight && <div className="flight-finish" aria-hidden="true" />}
+
+          <main className="immersive-main">
+            <Hero />
+            <Story />
+            <Objectives />
+            <Projects projects={projects} />
+            <UpcomingEventsSection events={upcomingEvents} />
+            <Archive sphereItems={sphereItems} />
+            <Gadgets
+              gadgets={gadgets}
+              selectedId={selectedGadgetId}
+              onSelect={setSelectedGadgetId}
+              webglUnavailable={webglUnavailable}
+            />
+            <Contacts />
           </main>
         </div>
       </MotionConfig>

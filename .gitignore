@@ -5,3 +5,4 @@ originali/
 *.local
 .vercel
 .env*
+._*
